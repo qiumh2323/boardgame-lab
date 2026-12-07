@@ -33,11 +33,13 @@
   </nav>
  </header>
  <main id="viewport" data-zoom="1" tabindex="0" aria-label="可滚动的地图预览">
-  <canvas id="map" width="2400" height="2290" aria-label="伯明翰双人地图，41 至 51 的得分格已覆盖为清晰数字。" hidden></canvas>
+  <canvas id="map" width="2400" height="2290" aria-label="伯明翰双人地图，外围完整显示 0 至 99 的计分格和收入等级。" hidden></canvas>
   <p id="status" role="status">正在加载地图…</p>
  </main>
- <footer>底图来自 <a href="https://gamefound.com/en/projects/roxley/brass-pittsburgh#/stretch-goal/14178">Roxley 众筹预览</a>。原始尺寸 1200 × 1145，显示 2 倍放大版。</footer>
+ <footer>底图来自 <a href="https://gamefound.com/en/projects/roxley/brass-pittsburgh#/stretch-goal/14178">Roxley 众筹预览</a>。深色格为胜利点，金色小格为收入等级。</footer>
  <script type="module">
+  import {income} from './engine.js?v=0.50';
+
   const map = document.querySelector('#map');
   const viewport = document.querySelector('#viewport');
   const zoom = document.querySelector('#zoom');
@@ -51,36 +53,70 @@
    zoom.textContent = level === 3 ? '缩回全图' : '放大地图';
   };
 
-  preview.onload = () => {
+  async function drawMap() {
+   const response = await fetch('layout.json?v=0.35');
+   if (!response.ok) throw Error('计分轨道加载失败');
+   const {track} = await response.json();
+   await preview.decode();
+
    const context = map.getContext('2d');
    context.scale(2, 2);
    context.imageSmoothingQuality = 'high';
    context.drawImage(preview, 0, 0);
-   // Positions on the published photo. Opaque counters cover the printed-in tokens.
-   const spaces = [
-    [779, 77], [811, 78], [865, 80], [895, 82], [924, 83], [983, 80],
-    [1012, 85], [1043, 83], [1094, 154], [1093, 183], [1091, 212]
-   ];
-   context.font = '600 13px system-ui, sans-serif';
+   // Align the four-player track coordinates to the photographed board corners.
+   const outer = [[103, 45], [1118, 64], [1088, 1068], [91, 1046]];
+   const inner = [[151, 108], [1062, 118], [1037, 1004], [146, 996]];
+   const interpolate = (a, b, t) => a + (b - a) * t;
+   const project = (u, v) => [0, 1].map(axis => interpolate(
+    interpolate(outer[0][axis], outer[1][axis], u),
+    interpolate(outer[3][axis], outer[2][axis], u), v
+   ));
+   context.beginPath();
+   for (const [first, ...rest] of [outer, inner]) {
+    context.moveTo(...first);
+    for (const point of rest) context.lineTo(...point);
+    context.closePath();
+   }
+   context.fillStyle = '#101a24';
+   context.fill('evenodd');
+   context.strokeStyle = '#ad905e';
+   context.lineWidth = 2;
+   context.stroke();
+
    context.textAlign = 'center';
    context.textBaseline = 'middle';
-   spaces.forEach(([x, y], index) => {
+   function drawNumber(text, x, y, width, height, fill, border, color, font) {
     context.beginPath();
-    context.ellipse(x, y, 16, 15.5, 0, 0, Math.PI * 2);
-    context.fillStyle = '#152430';
+    context.roundRect(x - width / 2, y - height / 2, width, height, 4);
+    context.fillStyle = fill;
     context.fill();
-    context.strokeStyle = '#bca372';
-    context.lineWidth = 1.5;
+    context.strokeStyle = border;
+    context.lineWidth = 1;
     context.stroke();
-    context.fillStyle = '#fff0cc';
-    context.fillText(String(41 + index), x, y);
-   });
+    context.font = font;
+    context.fillStyle = color;
+    context.fillText(String(text), x, y);
+   }
+   const bands = new Map();
+   for (let value = 0; value < 100; value++) {
+    const [u, v] = track[value];
+    const [x, y] = project(u, v);
+    drawNumber(value, x, y, 25, 21, value % 5 === 0 ? '#3b362c' : '#203143', '#a68a59', '#fff2d2', 'bold 14px system-ui');
+    const step = value < 25 ? [15, 0] : value < 49 ? [0, 17] : value < 73 ? [-16, 0] : [0, -16];
+    const rate = income(value);
+    if (!bands.has(rate)) bands.set(rate, []);
+    bands.get(rate).push([x + step[0], y + step[1]]);
+   }
+   for (const [rate, points] of bands) {
+    const [x, y] = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
+    drawNumber(rate, x, y, 15, 12, '#d8bc7c', '#5e4d31', '#15212c', 'bold 9px system-ui');
+   }
    map.hidden = false;
    status.hidden = true;
    download.disabled = false;
-  };
-  preview.onerror = () => { status.textContent = '地图加载失败，请刷新页面后重试。'; };
+  }
   preview.src = 'assets/board-2p-preview.png';
+  drawMap().catch(() => { status.textContent = '地图加载失败，请刷新页面后重试。'; });
 
   download.onclick = () => {
    map.toBlob(blob => {
