@@ -166,7 +166,7 @@
 
 #industry-picker {
  position:fixed;
- z-index:68;
+ z-index:72;
  display:flex;
  gap:6px;
  padding:6px;

@@ -89,6 +89,7 @@ export function createDirectFlow(api){
    variants=candidates('build').filter(a=>a.loc===loc&&a.slot===slot&&a.industry===industry);discard();
    $('[data-card].discard-picked,[data-card].discard-allowed')?.focus();
   };
+  api.closeCatalogue?.();
   industryChoice={loc,slot,pick};stage='industry';paint();
   $('#industry-picker [data-industry-option]')?.focus();
  }

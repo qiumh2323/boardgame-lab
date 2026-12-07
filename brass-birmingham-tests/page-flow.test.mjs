@@ -113,11 +113,15 @@ test('full page restores a game, develops from mat before discarding, and update
  shared.links['birmingham-oxford']={owner:1};
  for(const i of [1,3])shared.board[`birmingham:${i}`]={owner:1,type:'manufacturer',level:1,flipped:false,resource:0};
  restore(shared);
- $('#action-buttons [data-type="build"]').onclick();$('[data-loc="birmingham"][data-slot="0"]').onclick();
+ $('#action-buttons [data-type="build"]').onclick();
+ const drawPile=$('[data-pile="draw"]');drawPile.onmouseenter();assert.equal($('#card-catalogue').hidden,false);
+ $('[data-loc="birmingham"][data-slot="0"]').onclick();
  const picker=$('#industry-picker');assert.equal(picker.hidden,false);assert.equal(picker.getAttribute('aria-label'),'伯明翰可建产业');
+ assert.equal($('#card-catalogue').hidden,true);drawPile.onmouseenter();drawPile.onfocus();drawPile.onclick();assert.equal($('#card-catalogue').hidden,true);
  assert.deepEqual([...picker.querySelectorAll('button')].map(b=>b.dataset.industryOption),['cottonMill','manufacturer']);
  assert.equal(picker.querySelectorAll('img').length,2);assert.equal($('#flow-options').children.length,0);
  $('[data-industry-option="manufacturer"]').onclick();assert.equal(picker.hidden,true);assert.equal($('[data-card="0"]').getAttribute('aria-pressed'),'true');
+ drawPile.onmouseenter();assert.equal($('#card-catalogue').hidden,false);drawPile.onmouseleave();
  $('#flow-finish').onclick();assert.equal(JSON.parse(store.get('brass-night-save-v1')).board['birmingham:0'].type,'manufacturer');
  $('#menu-btn').onclick();$('#back-btn').onclick();
 
