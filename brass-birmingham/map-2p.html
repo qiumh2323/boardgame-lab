@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>伯明翰双人地图预览</title>
+ <style>
+  :root{color-scheme:dark;background:#151e27;color:#f4e8cf;font:16px/1.45 system-ui,sans-serif}
+  body{margin:0}
+  header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:12px clamp(12px,3vw,32px);border-bottom:1px solid #8b784f;background:#1e2d38}
+  h1{margin:0;font-size:clamp(16px,3vw,22px)}
+  nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  a{color:#f4d899}
+  button{padding:6px 11px;border:1px solid #9f8754;border-radius:5px;background:#263a49;color:inherit;font:inherit;cursor:pointer}
+  button:hover{background:#3b4f5d}
+  button:disabled{opacity:.5;cursor:default}
+  :focus-visible{outline:2px solid #ffe29b;outline-offset:3px}
+  #viewport{overflow:auto;height:76vh;height:76dvh;padding:10px;background:#101820}
+  canvas{display:block;width:min(100%,960px,calc((76vh - 20px) * 1200 / 1145));width:min(100%,960px,calc((76dvh - 20px) * 1200 / 1145));height:auto;margin:auto}
+  canvas[hidden]{display:none}
+  #viewport[data-zoom="2"] canvas{width:max(100%,960px);max-width:1440px}
+  #viewport[data-zoom="3"] canvas{width:max(100%,1440px);max-width:1920px}
+  footer{padding:10px clamp(12px,3vw,32px);color:#cad1d2;font-size:13px}
+ </style>
+</head>
+<body>
+ <header>
+  <h1>伯明翰双人地图预览</h1>
+  <nav aria-label="地图操作">
+   <button id="zoom" type="button">放大地图</button>
+   <button id="download" type="button" disabled>下载 2× PNG</button>
+   <a href="./">返回线上对战</a>
+  </nav>
+ </header>
+ <main id="viewport" data-zoom="1" tabindex="0" aria-label="可滚动的地图预览">
+  <canvas id="map" width="2400" height="2290" aria-label="伯明翰双人地图，41 至 51 的得分格已覆盖为清晰数字。" hidden></canvas>
+  <p id="status" role="status">正在加载地图…</p>
+ </main>
+ <footer>底图来自 <a href="https://gamefound.com/en/projects/roxley/brass-pittsburgh#/stretch-goal/14178">Roxley 众筹预览</a>。原始尺寸 1200 × 1145，显示 2 倍放大版。</footer>
+ <script type="module">
+  const map = document.querySelector('#map');
+  const viewport = document.querySelector('#viewport');
+  const zoom = document.querySelector('#zoom');
+  const download = document.querySelector('#download');
+  const status = document.querySelector('#status');
+  const preview = new Image();
+
+  zoom.onclick = () => {
+   const level = Number(viewport.dataset.zoom) % 3 + 1;
+   viewport.dataset.zoom = String(level);
+   zoom.textContent = level === 3 ? '缩回全图' : '放大地图';
+  };
+
+  preview.onload = () => {
+   const context = map.getContext('2d');
+   context.scale(2, 2);
+   context.imageSmoothingQuality = 'high';
+   context.drawImage(preview, 0, 0);
+   // Positions on the published photo. Opaque counters cover the printed-in tokens.
+   const spaces = [
+    [779, 77], [811, 78], [865, 80], [895, 82], [924, 83], [983, 80],
+    [1012, 85], [1043, 83], [1094, 154], [1093, 183], [1091, 212]
+   ];
+   context.font = '600 13px system-ui, sans-serif';
+   context.textAlign = 'center';
+   context.textBaseline = 'middle';
+   spaces.forEach(([x, y], index) => {
+    context.beginPath();
+    context.ellipse(x, y, 16, 15.5, 0, 0, Math.PI * 2);
+    context.fillStyle = '#152430';
+    context.fill();
+    context.strokeStyle = '#bca372';
+    context.lineWidth = 1.5;
+    context.stroke();
+    context.fillStyle = '#fff0cc';
+    context.fillText(String(41 + index), x, y);
+   });
+   map.hidden = false;
+   status.hidden = true;
+   download.disabled = false;
+  };
+  preview.onerror = () => { status.textContent = '地图加载失败，请刷新页面后重试。'; };
+  preview.src = 'assets/board-2p-preview.png';
+
+  download.onclick = () => {
+   map.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'birmingham-2p-preview-2x.png';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+   }, 'image/png');
+  };
+ </script>
+</body>
+</html>
