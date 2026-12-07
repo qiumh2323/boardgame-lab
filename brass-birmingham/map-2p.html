@@ -59,11 +59,13 @@
    context.scale(2, 2);
    context.imageSmoothingQuality = 'high';
    context.drawImage(preview, 0, 0);
-   // Each edge is cropped from the four-player artwork and fitted between two pairs of corners.
-   const outer = [[103, 45], [1118, 64], [1088, 1068], [91, 1046]];
-   const inner = [[151, 108], [1062, 118], [1037, 1004], [146, 996]];
-   const sourceOuter = [[48, 48], [4048, 48], [4048, 4048], [48, 4048]];
-   const sourceInner = [[216, 216], [3880, 216], [3880, 3880], [216, 3880]];
+   const photoInterior = [[151, 108], [1062, 118], [1037, 1004], [146, 996]];
+   const frame = {x:91, y:45, size:1028};
+   const artwork = {edge:48, size:4000, inset:168};
+   const inset = artwork.inset * frame.size / artwork.size;
+   const left = frame.x + inset, top = frame.y + inset;
+   const opening = frame.size - 2 * inset;
+   const interior = [[left, top], [left + opening, top], [left + opening, top + opening], [left, top + opening]];
 
    function drawTriangle(source, target) {
     const [[sx, sy], [sx1, sy1], [sx2, sy2]] = source;
@@ -82,14 +84,21 @@
     context.closePath();
     context.clip();
     context.transform(a, b, c, d, tx - a * sx - c * sy, ty - b * sx - d * sy);
-    context.drawImage(fourPlayerBoard, 0, 0);
+    context.drawImage(preview, 0, 0);
     context.restore();
    }
-   for (let side = 0; side < 4; side++) {
-    const next = (side + 1) % 4;
-    drawTriangle([sourceOuter[side], sourceOuter[next], sourceInner[next]], [outer[side], outer[next], inner[next]]);
-    drawTriangle([sourceOuter[side], sourceInner[next], sourceInner[side]], [outer[side], inner[next], inner[side]]);
-   }
+   drawTriangle([photoInterior[0], photoInterior[1], photoInterior[2]], [interior[0], interior[1], interior[2]]);
+   drawTriangle([photoInterior[0], photoInterior[2], photoInterior[3]], [interior[0], interior[2], interior[3]]);
+   context.save();
+   context.beginPath();
+   context.rect(frame.x, frame.y, frame.size, frame.size);
+   context.rect(left, top, opening, opening);
+   context.clip('evenodd');
+   context.drawImage(fourPlayerBoard,
+    artwork.edge, artwork.edge, artwork.size, artwork.size,
+    frame.x, frame.y, frame.size, frame.size
+   );
+   context.restore();
    map.hidden = false;
    status.hidden = true;
    download.disabled = false;
