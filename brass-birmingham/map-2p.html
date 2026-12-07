@@ -36,16 +36,15 @@
   <canvas id="map" width="2400" height="2290" aria-label="伯明翰双人地图，外围完整显示 0 至 99 的计分格和收入等级。" hidden></canvas>
   <p id="status" role="status">正在加载地图…</p>
  </main>
- <footer>底图来自 <a href="https://gamefound.com/en/projects/roxley/brass-pittsburgh#/stretch-goal/14178">Roxley 众筹预览</a>。深色格为胜利点，金色小格为收入等级。</footer>
+ <footer>中央底图来自 <a href="https://gamefound.com/en/projects/roxley/brass-pittsburgh#/stretch-goal/14178">Roxley 众筹预览</a>。外围计分框取自四人夜间地图。</footer>
  <script type="module">
-  import {income} from './engine.js?v=0.50';
-
   const map = document.querySelector('#map');
   const viewport = document.querySelector('#viewport');
   const zoom = document.querySelector('#zoom');
   const download = document.querySelector('#download');
   const status = document.querySelector('#status');
   const preview = new Image();
+  const fourPlayerBoard = new Image();
 
   zoom.onclick = () => {
    const level = Number(viewport.dataset.zoom) % 3 + 1;
@@ -54,68 +53,49 @@
   };
 
   async function drawMap() {
-   const response = await fetch('layout.json?v=0.35');
-   if (!response.ok) throw Error('计分轨道加载失败');
-   const {track} = await response.json();
-   await preview.decode();
+   await Promise.all([preview.decode(), fourPlayerBoard.decode()]);
 
    const context = map.getContext('2d');
    context.scale(2, 2);
    context.imageSmoothingQuality = 'high';
    context.drawImage(preview, 0, 0);
-   // Align the four-player track coordinates to the photographed board corners.
+   // Each edge is cropped from the four-player artwork and fitted between two pairs of corners.
    const outer = [[103, 45], [1118, 64], [1088, 1068], [91, 1046]];
    const inner = [[151, 108], [1062, 118], [1037, 1004], [146, 996]];
-   const interpolate = (a, b, t) => a + (b - a) * t;
-   const project = (u, v) => [0, 1].map(axis => interpolate(
-    interpolate(outer[0][axis], outer[1][axis], u),
-    interpolate(outer[3][axis], outer[2][axis], u), v
-   ));
-   context.beginPath();
-   for (const [first, ...rest] of [outer, inner]) {
-    context.moveTo(...first);
-    for (const point of rest) context.lineTo(...point);
-    context.closePath();
-   }
-   context.fillStyle = '#101a24';
-   context.fill('evenodd');
-   context.strokeStyle = '#ad905e';
-   context.lineWidth = 2;
-   context.stroke();
+   const sourceOuter = [[48, 48], [4048, 48], [4048, 4048], [48, 4048]];
+   const sourceInner = [[216, 216], [3880, 216], [3880, 3880], [216, 3880]];
 
-   context.textAlign = 'center';
-   context.textBaseline = 'middle';
-   function drawNumber(text, x, y, width, height, fill, border, color, font) {
+   function drawTriangle(source, target) {
+    const [[sx, sy], [sx1, sy1], [sx2, sy2]] = source;
+    const [[tx, ty], [tx1, ty1], [tx2, ty2]] = target;
+    const [ux, uy, vx, vy] = [sx1 - sx, sy1 - sy, sx2 - sx, sy2 - sy];
+    const determinant = ux * vy - uy * vx;
+    const a = ((tx1 - tx) * vy - (tx2 - tx) * uy) / determinant;
+    const c = ((tx2 - tx) * ux - (tx1 - tx) * vx) / determinant;
+    const b = ((ty1 - ty) * vy - (ty2 - ty) * uy) / determinant;
+    const d = ((ty2 - ty) * ux - (ty1 - ty) * vx) / determinant;
+    context.save();
     context.beginPath();
-    context.roundRect(x - width / 2, y - height / 2, width, height, 4);
-    context.fillStyle = fill;
-    context.fill();
-    context.strokeStyle = border;
-    context.lineWidth = 1;
-    context.stroke();
-    context.font = font;
-    context.fillStyle = color;
-    context.fillText(String(text), x, y);
+    context.moveTo(tx, ty);
+    context.lineTo(tx1, ty1);
+    context.lineTo(tx2, ty2);
+    context.closePath();
+    context.clip();
+    context.transform(a, b, c, d, tx - a * sx - c * sy, ty - b * sx - d * sy);
+    context.drawImage(fourPlayerBoard, 0, 0);
+    context.restore();
    }
-   const bands = new Map();
-   for (let value = 0; value < 100; value++) {
-    const [u, v] = track[value];
-    const [x, y] = project(u, v);
-    drawNumber(value, x, y, 25, 21, value % 5 === 0 ? '#3b362c' : '#203143', '#a68a59', '#fff2d2', 'bold 14px system-ui');
-    const step = value < 25 ? [15, 0] : value < 49 ? [0, 17] : value < 73 ? [-16, 0] : [0, -16];
-    const rate = income(value);
-    if (!bands.has(rate)) bands.set(rate, []);
-    bands.get(rate).push([x + step[0], y + step[1]]);
-   }
-   for (const [rate, points] of bands) {
-    const [x, y] = [0, 1].map(axis => points.reduce((sum, point) => sum + point[axis], 0) / points.length);
-    drawNumber(rate, x, y, 15, 12, '#d8bc7c', '#5e4d31', '#15212c', 'bold 9px system-ui');
+   for (let side = 0; side < 4; side++) {
+    const next = (side + 1) % 4;
+    drawTriangle([sourceOuter[side], sourceOuter[next], sourceInner[next]], [outer[side], outer[next], inner[next]]);
+    drawTriangle([sourceOuter[side], sourceInner[next], sourceInner[side]], [outer[side], inner[next], inner[side]]);
    }
    map.hidden = false;
    status.hidden = true;
    download.disabled = false;
   }
   preview.src = 'assets/board-2p-preview.png';
+  fourPlayerBoard.src = 'assets/board-night.webp';
   drawMap().catch(() => { status.textContent = '地图加载失败，请刷新页面后重试。'; });
 
   download.onclick = () => {
