@@ -1,0 +1,1052 @@
+{
+  "industries": {
+    "brewery": [
+      {
+        "level": 1,
+        "count": 2,
+        "canalEra": true,
+        "railEra": false,
+        "cost": 5,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 4,
+        "income": 4,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 1
+      },
+      {
+        "level": 2,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 7,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 5,
+        "income": 5,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 1
+      },
+      {
+        "level": 3,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 9,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 7,
+        "income": 5,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 1
+      },
+      {
+        "level": 4,
+        "count": 1,
+        "canalEra": false,
+        "railEra": true,
+        "cost": 9,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 10,
+        "income": 5,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 2
+      }
+    ],
+    "coalMine": [
+      {
+        "level": 1,
+        "count": 1,
+        "canalEra": true,
+        "railEra": false,
+        "cost": 5,
+        "costCoal": 0,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 1,
+        "income": 4,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 2
+      },
+      {
+        "level": 2,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 7,
+        "costCoal": 0,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 2,
+        "income": 7,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 3
+      },
+      {
+        "level": 3,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 8,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 3,
+        "income": 6,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 4
+      },
+      {
+        "level": 4,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 10,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": null,
+        "vp": 4,
+        "income": 5,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 5
+      }
+    ],
+    "cottonMill": [
+      {
+        "level": 1,
+        "count": 3,
+        "canalEra": true,
+        "railEra": false,
+        "cost": 12,
+        "costCoal": 0,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 5,
+        "income": 5,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 2,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 14,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 5,
+        "income": 4,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 3,
+        "count": 3,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 16,
+        "costCoal": 1,
+        "costIron": 1,
+        "beersToSell": 1,
+        "vp": 9,
+        "income": 3,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 4,
+        "count": 3,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 18,
+        "costCoal": 1,
+        "costIron": 1,
+        "beersToSell": 1,
+        "vp": 12,
+        "income": 2,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      }
+    ],
+    "ironWorks": [
+      {
+        "level": 1,
+        "count": 1,
+        "canalEra": true,
+        "railEra": false,
+        "cost": 5,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 3,
+        "income": 3,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 4
+      },
+      {
+        "level": 2,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 7,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 5,
+        "income": 3,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 4
+      },
+      {
+        "level": 3,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 9,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 7,
+        "income": 2,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 5
+      },
+      {
+        "level": 4,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 12,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": null,
+        "vp": 9,
+        "income": 1,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 6
+      }
+    ],
+    "manufacturer": [
+      {
+        "level": 1,
+        "count": 1,
+        "canalEra": true,
+        "railEra": false,
+        "cost": 8,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 3,
+        "income": 5,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 2,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 10,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": 1,
+        "vp": 5,
+        "income": 1,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 3,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 12,
+        "costCoal": 2,
+        "costIron": 0,
+        "beersToSell": 0,
+        "vp": 4,
+        "income": 4,
+        "linkVP": 0,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 4,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 8,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": 1,
+        "vp": 3,
+        "income": 6,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 5,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 16,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": 2,
+        "vp": 8,
+        "income": 2,
+        "linkVP": 2,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 6,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 20,
+        "costCoal": 0,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 7,
+        "income": 6,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 7,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 16,
+        "costCoal": 1,
+        "costIron": 1,
+        "beersToSell": 0,
+        "vp": 9,
+        "income": 4,
+        "linkVP": 0,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 8,
+        "count": 2,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 20,
+        "costCoal": 0,
+        "costIron": 2,
+        "beersToSell": 1,
+        "vp": 11,
+        "income": 1,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      }
+    ],
+    "pottery": [
+      {
+        "level": 1,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 17,
+        "costCoal": 0,
+        "costIron": 1,
+        "beersToSell": 1,
+        "vp": 10,
+        "income": 5,
+        "linkVP": 1,
+        "canDevelop": false,
+        "resourceCubes": 0
+      },
+      {
+        "level": 2,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 0,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 1,
+        "income": 1,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 3,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 22,
+        "costCoal": 2,
+        "costIron": 0,
+        "beersToSell": 2,
+        "vp": 11,
+        "income": 5,
+        "linkVP": 1,
+        "canDevelop": false,
+        "resourceCubes": 0
+      },
+      {
+        "level": 4,
+        "count": 1,
+        "canalEra": true,
+        "railEra": true,
+        "cost": 0,
+        "costCoal": 1,
+        "costIron": 0,
+        "beersToSell": 1,
+        "vp": 1,
+        "income": 1,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      },
+      {
+        "level": 5,
+        "count": 1,
+        "canalEra": false,
+        "railEra": true,
+        "cost": 24,
+        "costCoal": 2,
+        "costIron": 0,
+        "beersToSell": 2,
+        "vp": 20,
+        "income": 5,
+        "linkVP": 1,
+        "canDevelop": true,
+        "resourceCubes": 0
+      }
+    ]
+  },
+  "cities": {
+    "stafford": {
+      "name": "Stafford",
+      "region": "midlands",
+      "slots": [
+        [
+          "manufacturer",
+          "cottonMill"
+        ],
+        [
+          "pottery"
+        ]
+      ],
+      "x": 474.5,
+      "y": 370.0
+    },
+    "burtonOnTrent": {
+      "name": "Burton-on-Trent",
+      "region": "midlands",
+      "slots": [
+        [
+          "manufacturer",
+          "coalMine"
+        ],
+        [
+          "brewery",
+          "coalMine"
+        ]
+      ],
+      "x": 847.5,
+      "y": 409.0
+    },
+    "cannock": {
+      "name": "Cannock",
+      "region": "midlands",
+      "slots": [
+        [
+          "manufacturer",
+          "coalMine"
+        ],
+        [
+          "coalMine"
+        ]
+      ],
+      "x": 571.0,
+      "y": 505.0
+    },
+    "tamworth": {
+      "name": "Tamworth",
+      "region": "midlands",
+      "slots": [
+        [
+          "cottonMill",
+          "coalMine"
+        ],
+        [
+          "cottonMill",
+          "coalMine"
+        ]
+      ],
+      "x": 865.5,
+      "y": 577.0
+    },
+    "walsall": {
+      "name": "Walsall",
+      "region": "midlands",
+      "slots": [
+        [
+          "ironWorks",
+          "manufacturer"
+        ],
+        [
+          "manufacturer",
+          "brewery"
+        ]
+      ],
+      "x": 645.5,
+      "y": 657.0
+    },
+    "wolverhampton": {
+      "name": "Wolverhampton",
+      "region": "blackCountry",
+      "slots": [
+        [
+          "manufacturer"
+        ],
+        [
+          "manufacturer",
+          "coalMine"
+        ]
+      ],
+      "x": 432.5,
+      "y": 627.0
+    },
+    "coalbrookdale": {
+      "name": "Coalbrookdale",
+      "region": "blackCountry",
+      "slots": [
+        [
+          "ironWorks",
+          "brewery"
+        ],
+        [
+          "ironWorks"
+        ]
+      ],
+      "x": 237.0,
+      "y": 694.0
+    },
+    "dudley": {
+      "name": "Dudley",
+      "region": "blackCountry",
+      "slots": [
+        [
+          "coalMine"
+        ],
+        [
+          "ironWorks"
+        ]
+      ],
+      "x": 490.5,
+      "y": 786.0
+    },
+    "kidderminster": {
+      "name": "Kidderminster",
+      "region": "blackCountry",
+      "slots": [
+        [
+          "cottonMill",
+          "coalMine"
+        ],
+        [
+          "cottonMill"
+        ]
+      ],
+      "x": 397.0,
+      "y": 918.0
+    },
+    "worcester": {
+      "name": "Worcester",
+      "region": "blackCountry",
+      "slots": [
+        [
+          "pottery"
+        ],
+        [
+          "cottonMill"
+        ]
+      ],
+      "x": 389.5,
+      "y": 1089.0
+    },
+    "birmingham": {
+      "name": "Birmingham",
+      "region": "birmingham",
+      "slots": [
+        [
+          "cottonMill",
+          "manufacturer"
+        ],
+        [
+          "manufacturer"
+        ],
+        [
+          "ironWorks"
+        ],
+        [
+          "manufacturer"
+        ]
+      ],
+      "x": 774.5,
+      "y": 809.0
+    },
+    "coventry": {
+      "name": "Coventry",
+      "region": "birmingham",
+      "slots": [
+        [
+          "pottery"
+        ],
+        [
+          "manufacturer",
+          "coalMine"
+        ],
+        [
+          "ironWorks",
+          "manufacturer"
+        ]
+      ],
+      "x": 1008.6666666666666,
+      "y": 857.3333333333334
+    },
+    "nuneaton": {
+      "name": "Nuneaton",
+      "region": "birmingham",
+      "slots": [
+        [
+          "brewery",
+          "coalMine"
+        ],
+        [
+          "cottonMill",
+          "coalMine"
+        ]
+      ],
+      "x": 982.0,
+      "y": 707.0
+    },
+    "redditch": {
+      "name": "Redditch",
+      "region": "birmingham",
+      "slots": [
+        [
+          "manufacturer",
+          "coalMine"
+        ],
+        [
+          "ironWorks"
+        ]
+      ],
+      "x": 713.5,
+      "y": 993.0
+    }
+  },
+  "farms": {
+    "northern": {
+      "name": "Brewery (N)",
+      "x": 385,
+      "y": 390
+    },
+    "southern": {
+      "name": "Brewery (S)",
+      "x": 175,
+      "y": 660
+    },
+    "western": {
+      "name": "Brewery (W)",
+      "x": 235,
+      "y": 626
+    }
+  },
+  "merchants": {
+    "shrewsbury": {
+      "name": "Shrewsbury",
+      "slots": 1,
+      "minPlayers": 2,
+      "bonusType": "vp",
+      "bonusAmount": 4,
+      "x": 25,
+      "y": 360
+    },
+    "gloucester": {
+      "name": "Gloucester",
+      "slots": 2,
+      "minPlayers": 2,
+      "bonusType": "develop",
+      "bonusAmount": 1,
+      "x": 75,
+      "y": 790
+    },
+    "lancashire": {
+      "name": "Lancashire",
+      "slots": 2,
+      "minPlayers": 2,
+      "bonusType": "money",
+      "bonusAmount": 5,
+      "x": 180,
+      "y": 15
+    }
+  },
+  "merchantMix": {
+    "2": [
+      "blank",
+      "blank",
+      "any",
+      "cottonMill",
+      "manufacturer"
+    ],
+    "3": [
+      "blank",
+      "blank",
+      "any",
+      "cottonMill",
+      "manufacturer",
+      "pottery",
+      "blank"
+    ],
+    "4": [
+      "blank",
+      "blank",
+      "any",
+      "cottonMill",
+      "manufacturer",
+      "pottery",
+      "blank",
+      "manufacturer",
+      "cottonMill"
+    ]
+  },
+  "connections": [
+    {
+      "id": "birmingham-coventry",
+      "canal": true,
+      "rail": true,
+      "from": "birmingham",
+      "to": "coventry"
+    },
+    {
+      "id": "birmingham-dudley",
+      "canal": true,
+      "rail": true,
+      "from": "birmingham",
+      "to": "dudley"
+    },
+    {
+      "id": "birmingham-nuneaton",
+      "canal": false,
+      "rail": true,
+      "from": "birmingham",
+      "to": "nuneaton"
+    },
+    {
+      "id": "birmingham-redditch",
+      "canal": false,
+      "rail": true,
+      "from": "birmingham",
+      "to": "redditch"
+    },
+    {
+      "id": "birmingham-tamworth",
+      "canal": true,
+      "rail": true,
+      "from": "birmingham",
+      "to": "tamworth"
+    },
+    {
+      "id": "birmingham-walsall",
+      "canal": true,
+      "rail": true,
+      "from": "birmingham",
+      "to": "walsall"
+    },
+    {
+      "id": "birmingham-worcester",
+      "canal": true,
+      "rail": true,
+      "from": "birmingham",
+      "to": "worcester"
+    },
+    {
+      "id": "burtonOnTrent-cannock",
+      "canal": false,
+      "rail": true,
+      "from": "burtonOnTrent",
+      "to": "cannock"
+    },
+    {
+      "id": "burtonOnTrent-tamworth",
+      "canal": true,
+      "rail": true,
+      "from": "burtonOnTrent",
+      "to": "tamworth"
+    },
+    {
+      "id": "burtonOnTrent-walsall",
+      "canal": true,
+      "rail": false,
+      "from": "burtonOnTrent",
+      "to": "walsall"
+    },
+    {
+      "id": "cannock-stafford",
+      "canal": true,
+      "rail": true,
+      "from": "cannock",
+      "to": "stafford"
+    },
+    {
+      "id": "cannock-northern",
+      "canal": true,
+      "rail": true,
+      "from": "cannock",
+      "to": "northern"
+    },
+    {
+      "id": "cannock-walsall",
+      "canal": true,
+      "rail": true,
+      "from": "cannock",
+      "to": "walsall"
+    },
+    {
+      "id": "cannock-wolverhampton",
+      "canal": true,
+      "rail": true,
+      "from": "cannock",
+      "to": "wolverhampton"
+    },
+    {
+      "id": "coalbrookdale-kidderminster",
+      "canal": true,
+      "rail": true,
+      "from": "coalbrookdale",
+      "to": "kidderminster"
+    },
+    {
+      "id": "coalbrookdale-shrewsbury",
+      "canal": true,
+      "rail": true,
+      "from": "coalbrookdale",
+      "to": "shrewsbury"
+    },
+    {
+      "id": "coalbrookdale-wolverhampton",
+      "canal": true,
+      "rail": true,
+      "from": "coalbrookdale",
+      "to": "wolverhampton",
+      "viaBrewery": "western"
+    },
+    {
+      "id": "coventry-nuneaton",
+      "canal": false,
+      "rail": true,
+      "from": "coventry",
+      "to": "nuneaton"
+    },
+    {
+      "id": "dudley-kidderminster",
+      "canal": true,
+      "rail": true,
+      "from": "dudley",
+      "to": "kidderminster"
+    },
+    {
+      "id": "dudley-wolverhampton",
+      "canal": true,
+      "rail": true,
+      "from": "dudley",
+      "to": "wolverhampton"
+    },
+    {
+      "id": "gloucester-redditch",
+      "canal": true,
+      "rail": true,
+      "from": "gloucester",
+      "to": "redditch"
+    },
+    {
+      "id": "gloucester-worcester",
+      "canal": true,
+      "rail": true,
+      "from": "gloucester",
+      "to": "worcester"
+    },
+    {
+      "id": "kidderminster-worcester",
+      "canal": true,
+      "rail": true,
+      "viaBrewery": "southern",
+      "from": "kidderminster",
+      "to": "worcester"
+    },
+    {
+      "id": "nuneaton-tamworth",
+      "canal": true,
+      "rail": true,
+      "from": "nuneaton",
+      "to": "tamworth"
+    },
+    {
+      "id": "tamworth-walsall",
+      "canal": false,
+      "rail": true,
+      "from": "tamworth",
+      "to": "walsall"
+    },
+    {
+      "id": "walsall-wolverhampton",
+      "canal": true,
+      "rail": true,
+      "from": "walsall",
+      "to": "wolverhampton"
+    },
+    {
+      "id": "lancashire-stafford",
+      "from": "lancashire",
+      "to": "stafford",
+      "canal": true,
+      "rail": true
+    },
+    {
+      "id": "burtonOnTrent-lancashire",
+      "from": "burtonOnTrent",
+      "to": "lancashire",
+      "canal": true,
+      "rail": true
+    }
+  ],
+  "cards": {
+    "2": {
+      "locations": {
+        "stafford": 2,
+        "burtonOnTrent": 2,
+        "cannock": 2,
+        "tamworth": 1,
+        "walsall": 1,
+        "coalbrookdale": 3,
+        "dudley": 2,
+        "kidderminster": 2,
+        "wolverhampton": 2,
+        "worcester": 2,
+        "birmingham": 3,
+        "coventry": 3,
+        "nuneaton": 1,
+        "redditch": 1
+      },
+      "industries": {
+        "ironWorks": 4,
+        "coalMine": 2,
+        "pottery": 2,
+        "brewery": 5
+      }
+    },
+    "3": {
+      "locations": {
+        "leek": 2,
+        "stokeOnTrent": 3,
+        "stone": 2,
+        "uttoxeter": 1,
+        "stafford": 2,
+        "burtonOnTrent": 2,
+        "cannock": 2,
+        "tamworth": 1,
+        "walsall": 1,
+        "coalbrookdale": 3,
+        "dudley": 2,
+        "kidderminster": 2,
+        "wolverhampton": 2,
+        "worcester": 2,
+        "birmingham": 3,
+        "coventry": 3,
+        "nuneaton": 1,
+        "redditch": 1
+      },
+      "industries": {
+        "ironWorks": 4,
+        "coalMine": 2,
+        "pottery": 2,
+        "brewery": 5
+      },
+      "dualCottonManufacturer": 6
+    },
+    "4": {
+      "locations": {
+        "belper": 2,
+        "derby": 3,
+        "leek": 2,
+        "stokeOnTrent": 3,
+        "stone": 2,
+        "uttoxeter": 2,
+        "stafford": 2,
+        "burtonOnTrent": 2,
+        "cannock": 2,
+        "tamworth": 1,
+        "walsall": 1,
+        "coalbrookdale": 3,
+        "dudley": 2,
+        "kidderminster": 2,
+        "wolverhampton": 2,
+        "worcester": 2,
+        "birmingham": 3,
+        "coventry": 3,
+        "nuneaton": 1,
+        "redditch": 1
+      },
+      "industries": {
+        "ironWorks": 4,
+        "coalMine": 3,
+        "pottery": 3,
+        "brewery": 5
+      },
+      "dualCottonManufacturer": 8
+    }
+  },
+  "mapId": "duel",
+  "maxPlayers": 2,
+  "markets": {
+    "coal": {
+      "capacity": 8,
+      "initial": 8,
+      "perPrice": 1,
+      "emptyPrice": 9
+    },
+    "iron": {
+      "capacity": 6,
+      "initial": 6,
+      "perPrice": 1,
+      "emptyPrice": 7
+    }
+  }
+}

@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {configure,createGame,marketPrice,applyAction,current,ends,distances,legalActions} from '../brass-birmingham/engine.js?v=0.55';
+import {selectAI} from '../brass-birmingham/ai.js?v=0.55';
+import {Room} from '../brass-birmingham/room.js';
+
+const facts=JSON.parse(fs.readFileSync(new URL('../brass-birmingham/facts-duel.json',import.meta.url)));
+const layout=JSON.parse(fs.readFileSync(new URL('../brass-birmingham/layout-duel.json',import.meta.url)));
+configure(facts);
+
+test('duel setup restricts player count and uses the pictured single-column markets',()=>{
+ const state=createGame(['A','B'],[false,false],51);
+ assert.equal(state.mapId,'duel');assert.equal(state.coal,8);assert.equal(state.iron,6);
+ assert.throws(()=>createGame(['A','B','C']),/2名/);
+ assert.equal(state.merchants.length,5);assert.equal(state.merchants.filter(m=>m.loc==='lancashire').length,2);
+ assert.equal(marketPrice('coal',8),1);assert.equal(marketPrice('coal',7),2);assert.equal(marketPrice('iron',5),2);
+ assert.equal(marketPrice('coal',0),9);assert.equal(marketPrice('iron',0),7);
+ assert.equal(marketPrice('iron',5,true),1);
+ state.order=[0,1];state.players[0].money=100;
+ const result=applyAction(state,0,{type:'develop',card:0,industries:['coalMine','coalMine']},{auto:true});
+ assert.ok(result.ok,result.error);assert.equal(result.state.iron,4);assert.equal(result.state.players[0].spent,3);
+});
+
+test('every duel slot, market, merchant and connection has an in-bounds artwork position',()=>{
+ const nodes=new Set([...Object.keys(facts.cities),...Object.keys(facts.merchants),...Object.keys(facts.farms)]);
+ const check=([x,y])=>assert.ok(x>0&&x<1&&y>0&&y<1);
+ for(const [id,city] of Object.entries(facts.cities)){
+  assert.equal(layout.slots[id].length,city.slots.length,id);layout.slots[id].forEach(check);
+ }
+ for(const [id,m] of Object.entries(facts.merchants)){
+  assert.equal(layout.merchants[id].length,m.slots);layout.merchants[id].forEach(check);layout.merchantBeer[id].forEach(check);
+ }
+ for(const resource of ['coal','iron'])assert.equal(layout.markets[resource].length,facts.markets[resource].capacity);
+ for(const route of facts.connections){
+  assert.ok(nodes.has(route.from)&&nodes.has(route.to));check(layout.routes[route.id].center);
+ }
+ assert.equal(new Set(facts.connections.map(c=>c.id)).size,facts.connections.length);
+ assert.equal(layout.turnOrder.length,2);assert.equal(layout.turnSpend.length,2);
+ assert.deepEqual(facts.cities.worcester.slots[0],['pottery']);assert.equal(facts.cities.coalbrookdale.slots.length,2);
+});
+
+test('western and southern farms join their printed connections and Lancashire is a market endpoint',()=>{
+ assert.deepEqual(ends('coalbrookdale-wolverhampton'),['coalbrookdale','wolverhampton','western']);
+ assert.ok(ends('kidderminster-worcester').includes('southern'));
+ const state=createGame(['A','B'],[false,false],63);
+ state.links['coalbrookdale-wolverhampton']={owner:0};
+ assert.equal(distances(state,['western']).coalbrookdale,1);
+ assert.ok(!facts.cities.derby&&!facts.cities.stone&&!facts.merchants.oxford);
+ const legal=legalActions(state,current(state));assert.ok(legal.some(a=>a.edges?.includes('lancashire-stafford')));
+});
+
+test('duel AI finishes both eras with resources and industry slots remaining valid',()=>{
+ let state=createGame(['AI0','AI1'],[true,true],987),steps=0;
+ while(!state.gameOver&&steps++<220){
+  const action=selectAI(state);assert.ok(action);
+  const result=applyAction(state,current(state),action,{auto:true});assert.ok(result.ok,result.error);state=result.state;
+  assert.ok(state.coal>=0&&state.coal<=8&&state.iron>=0&&state.iron<=6);
+  for(const [key,tile] of Object.entries(state.board)){
+   const [loc,slot]=key.split(':');
+   assert.ok((facts.cities[loc]?.slots[slot]??['brewery']).includes(tile.type));
+  }
+ }
+ assert.ok(state.gameOver);assert.equal(state.scores.length,2);assert.ok(state.players.some(p=>p.vp>0));
+});
+
+test('duel and standard rooms use separate signalling namespaces',()=>{
+ assert.equal(new Room(()=>{}).prefix,'brassnight-');
+ assert.equal(new Room(()=>{},'duel').prefix,'brassduel-');
+});

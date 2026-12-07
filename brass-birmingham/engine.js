@@ -3,10 +3,12 @@ import {assignColors} from './player-colors.js?v=0.40';
 export let F;
 export const TYPES=['cottonMill','coalMine','ironWorks','manufacturer','pottery','brewery'];
 export const ZH={cottonMill:'棉纺厂',coalMine:'煤矿',ironWorks:'铁厂',manufacturer:'包装厂',pottery:'陶器厂',brewery:'酿酒厂'};
-export const CITY_ZH={birmingham:'伯明翰',coventry:'考文垂',dudley:'达德利',walsall:'沃尔索尔',wolverhampton:'伍尔弗汉普顿',coalbrookdale:'柯尔布鲁德尔',kidderminster:'基德明斯特',worcester:'伍斯特',redditch:'雷迪奇',cannock:'坎诺克',tamworth:'谭沃斯',stafford:'斯塔福德',burtonOnTrent:'特伦河畔伯顿',nuneaton:'纳尼顿',stone:'斯东',stokeOnTrent:'斯托克',uttoxeter:'尤托克西特',leek:'利克',belper:'贝尔珀',derby:'德比',northern:'北部农场',southern:'南部农场',shrewsbury:'什鲁斯伯里',gloucester:'格洛斯特',oxford:'牛津',warrington:'沃灵顿',nottingham:'诺丁汉'};
+export const CITY_ZH={birmingham:'伯明翰',coventry:'考文垂',dudley:'达德利',walsall:'沃尔索尔',wolverhampton:'伍尔弗汉普顿',coalbrookdale:'柯尔布鲁德尔',kidderminster:'基德明斯特',worcester:'伍斯特',redditch:'雷迪奇',cannock:'坎诺克',tamworth:'谭沃斯',stafford:'斯塔福德',burtonOnTrent:'特伦河畔伯顿',nuneaton:'纳尼顿',stone:'斯东',stokeOnTrent:'斯托克',uttoxeter:'尤托克西特',leek:'利克',belper:'贝尔珀',derby:'德比',northern:'北部农场',southern:'南部农场',shrewsbury:'什鲁斯伯里',gloucester:'格洛斯特',oxford:'牛津',warrington:'沃灵顿',nottingham:'诺丁汉',lancashire:'兰开夏',western:'西部农场'};
 export const cityName=id=>CITY_ZH[id]||id;
 export const clone=x=>structuredClone(x);
 export function configure(f){F=f;}
+export function marketRules(resource){return F.markets?.[resource]??(resource==='coal'?{capacity:14,initial:13,perPrice:2,emptyPrice:8}:{capacity:10,initial:8,perPrice:2,emptyPrice:6});}
+export function marketPrice(resource,count,selling=false){const rules=marketRules(resource);return count>0||selling?Math.floor((rules.capacity-count-(selling?1:0))/rules.perPrice)+1:rules.emptyPrice;}
 export function income(n){return n<=10?n-10:n<=30?Math.ceil((n-10)/2):n<=60?10+Math.ceil((n-30)/3):n<=96?20+Math.ceil((n-60)/4):30;}
 export function incomeTop(n){return n<=0?n+10:n<=10?10+2*n:n<=20?30+3*(n-10):n<=29?60+4*(n-20):99;}
 function rng(s){let x=s.seed|0;x^=x<<13;x^=x>>>17;x^=x<<5;s.seed=x>>>0;return (x>>>0)/4294967296;}
@@ -14,8 +16,9 @@ function shuffle(s,a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rng(s)*(i+1
 export function createDeck(n){let d=[],k=0,f=F.cards[n];for(const [loc,count] of Object.entries(f.locations))for(let i=0;i<count;i++)d.push({id:++k,kind:'location',loc});for(const [type,count] of Object.entries(f.industries))for(let i=0;i<count;i++)d.push({id:++k,kind:'industry',types:[type]});for(let i=0;i<(f.dualCottonManufacturer||0);i++)d.push({id:++k,kind:'industry',types:['cottonMill','manufacturer']});return d;}
 function fill(s,p){while(p.hand.length<8&&s.deck.length)p.hand.push(s.deck.pop());}
 export function createGame(names=['你','规则 AI'],ai=[false,true],seed=Date.now()>>>0,colorPreferences=[]){
- if(!F)throw Error('游戏数据未加载');if(names.length<2||names.length>4)throw Error('需要2至4名玩家');
+ if(!F)throw Error('游戏数据未加载');if(names.length<2||names.length>(F.maxPlayers??4))throw Error(F.maxPlayers===2?'双人地图需要2名玩家':'需要2至4名玩家');
  let s={version:1,rev:0,seed:seed||1,era:'canal',round:1,turn:0,used:0,phase:'play',players:[],order:[],board:{},links:{},merchants:[],coal:13,iron:8,discard:[],seenCards:[],wild:{location:4,industry:4},log:[],scores:[],gameOver:false};
+ s.mapId=F.mapId??'standard';s.coal=marketRules('coal').initial;s.iron=marketRules('iron').initial;
  const colors=assignColors(names.length,colorPreferences);
  s.players=names.map((name,id)=>({id,color:colors[id],name:String(name).slice(0,18),ai:!!ai[id],money:17,income:10,vp:0,spent:0,hand:[],stacks:Object.fromEntries(TYPES.map(t=>[t,F.industries[t].flatMap(d=>Array(d.count).fill(d.level))])),linkCount:0}));
  s.order=shuffle(s,s.players.map(p=>p.id));s.deck=shuffle(s,createDeck(names.length));s.hiddenDiscard=[];for(let p of s.players){fill(s,p);s.hiddenDiscard.push(s.deck.pop());}
@@ -30,7 +33,7 @@ export const isGoods=t=>['cottonMill','manufacturer','pottery'].includes(t);
 export function cardName(c){return c.kind==='location'?cityName(c.loc):c.kind==='industry'?c.types.map(t=>ZH[t]).join(' / '):c.kind==='wildLocation'?'万能地点':'万能产业';}
 function note(s,t){s.log.push(t);if(s.log.length>180)s.log.shift();}
 function insist(ok,msg){if(!ok)throw Error(msg);}
-export function ends(id){let c=F.connections.find(c=>c.id===id);return c?[c.from,c.to,...(c.from==='kidderminster'&&c.to==='worcester'||c.from==='worcester'&&c.to==='kidderminster'?['southern']:[])]:[];}
+export function ends(id){const c=F.connections.find(c=>c.id===id);return c?[c.from,c.to,...(c.viaBrewery?[c.viaBrewery]:[])]:[];}
 export function network(s,id){let set=new Set();for(let [k,t]of Object.entries(s.board))if(t.owner===id)set.add(tileLocation(k));for(let [k,t]of Object.entries(s.links))if(t.owner===id)ends(k).forEach(x=>set.add(x));return set;}
 export function distances(s,starts){let d=Object.fromEntries(starts.map(x=>[x,0])),q=[...starts];while(q.length){let x=q.shift();for(let k of Object.keys(s.links)){let e=ends(k);if(e.includes(x))for(let y of e)if(d[y]===undefined){d[y]=d[x]+1;q.push(y);}}}return d;}
 export const merchantConnected=(s,loc)=>Object.keys(distances(s,[loc])).some(x=>F.merchants[x]);
@@ -49,7 +52,7 @@ function takeResource(s,id,resource,locations,ctx,merchant=null){
  if(resource==='beer'&&merchant?.beer)options.unshift({id:'merchant:'+merchant.id,label:cityName(merchant.loc)+'商人啤酒（含奖励）'});
  if(!options.length&&resource!=='beer'){
   insist(resource==='iron'||locations.some(loc=>merchantConnected(s,loc)),'煤炭不可达：需要接通煤矿或任意商人地点');
-  let cap=resource==='coal'?14:10,count=s[resource],price=count>0?Math.floor((cap-count)/2)+1:(resource==='coal'?8:6);
+  const count=s[resource],price=marketPrice(resource,count);
   spend(s,p,price,ctx);s[resource]=Math.max(0,count-1);return;
  }
  let pick=choose(ctx,{coal:'煤矿（必须最近）',iron:'铁厂',beer:'啤酒来源'}[resource],options,resource==='beer');
@@ -90,8 +93,8 @@ function build(s,p,a,ctx){
  for(let i=0;i<d.costIron;i++)takeResource(s,p.id,'iron',[loc],ctx);
  p.stacks[type].shift();let t={owner:p.id,type,level:d.level,flipped:false,resource:type==='brewery'?(s.era==='canal'?1:2):d.resourceCubes};s.board[key]=t;
  if(type==='ironWorks'||type==='coalMine'&&merchantConnected(s,loc)){
-  let res=type==='ironWorks'?'iron':'coal',cap=res==='iron'?10:14;
-  while(t.resource>0&&s[res]<cap){let price=Math.floor((cap-s[res]-1)/2)+1;p.money+=price;s[res]++;t.resource--;}
+  let res=type==='ironWorks'?'iron':'coal',cap=marketRules(res).capacity;
+  while(t.resource>0&&s[res]<cap){let price=marketPrice(res,s[res],true);p.money+=price;s[res]++;t.resource--;}
   if(!t.resource)flip(s,t);
  }
  return `建造 ${cityName(loc)} ${ZH[type]} ${d.level}级`;

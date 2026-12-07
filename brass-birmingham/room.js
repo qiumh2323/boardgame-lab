@@ -1,10 +1,10 @@
 import {COLOR_NAMES,isPlayerColor} from './player-colors.js?v=0.40';
 // PeerJS handles encrypted WebRTC data channels; only signaling uses PeerServer.
 export class Room{
- constructor(onEvent){this.event=onEvent;this.peer=null;this.clients=new Map();this.seats=[];this.isHost=false;this.seat=0;this.started=false;this.code='';this.closed=false;}
+ constructor(onEvent,mapId='standard'){this.event=onEvent;this.mapId=mapId;this.prefix=mapId==='duel'?'brassduel-':'brassnight-';this.peer=null;this.clients=new Map();this.seats=[];this.isHost=false;this.seat=0;this.started=false;this.code='';this.closed=false;}
  async create(name,count,color){
   this.isHost=true;this.count=count;this.code=crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase();this.seats=[{seat:0,name,online:true,color:this.availableColor(color)}];
-  await this.open('brassnight-'+this.code);this.peer.on('connection',conn=>this.accept(conn));this.event('lobby',this.lobby());return this.code;
+  await this.open(this.prefix+this.code);this.peer.on('connection',conn=>this.accept(conn));this.event('lobby',this.lobby());return this.code;
  }
  open(id){return new Promise((resolve,reject)=>{
   if(!globalThis.Peer){reject(Error('联机组件未加载；仍可进行本地 AI 对局'));return;}
@@ -18,7 +18,7 @@ export class Room{
   await this.open();this.connect();
  }
  connect(){
-  let conn=this.peer.connect('brassnight-'+this.code,{reliable:true,serialization:'json'});this.host=conn;
+  let conn=this.peer.connect(this.prefix+this.code,{reliable:true,serialization:'json'});this.host=conn;
   let timer=setTimeout(()=>{if(!conn.open)this.event('error','无法直连房主，请确认双方网络允许 WebRTC。');},15000);
   conn.on('open',()=>{clearTimeout(timer);conn.send({kind:'join',name:this.name,token:this.token,color:this.preferredColor});});
   conn.on('data',m=>{if(!m||typeof m!=='object')return;if(m.kind==='welcome'){this.seat=m.seat;this.event('seat',m.seat);}else if(m.kind==='lobby')this.event('lobby',m.data);else if(m.kind==='snapshot'){this.started=true;this.event('snapshot',m.data);}else if(m.kind==='choice')this.event('choice',m.data);else if(m.kind==='error')this.event('error',m.message);});
