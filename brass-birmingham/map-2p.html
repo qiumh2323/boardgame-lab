@@ -52,9 +52,41 @@
    zoom.textContent = level === 3 ? '缩回全图' : '放大地图';
   };
 
+  function sharpenPreview() {
+   const canvas = document.createElement('canvas');
+   const width = canvas.width = preview.naturalWidth;
+   const height = canvas.height = preview.naturalHeight;
+   const context = canvas.getContext('2d', {willReadFrequently:true});
+   context.drawImage(preview, 0, 0);
+   const pixels = context.getImageData(0, 0, width, height);
+   const rgba = pixels.data;
+   const luminance = new Float32Array(width * height);
+   for (let i = 0; i < luminance.length; i++) {
+    const j = i * 4;
+    luminance[i] = .2126 * rgba[j] + .7152 * rgba[j + 1] + .0722 * rgba[j + 2];
+   }
+   // Sharpen luminance at the original resolution and suppress very small variations.
+   for (let y = 1; y < height - 1; y++) {
+    for (let x = 1; x < width - 1; x++) {
+     const i = y * width + x;
+     const blur = (4 * luminance[i] + 2 * (luminance[i - 1] + luminance[i + 1] + luminance[i - width] + luminance[i + width]) +
+      luminance[i - width - 1] + luminance[i - width + 1] + luminance[i + width - 1] + luminance[i + width + 1]) / 16;
+     const detail = luminance[i] - blur;
+     const amount = Math.sign(detail) * Math.min(22, .85 * Math.max(0, Math.abs(detail) - 2));
+     const j = i * 4;
+     rgba[j] += amount;
+     rgba[j + 1] += amount;
+     rgba[j + 2] += amount;
+    }
+   }
+   context.putImageData(pixels, 0, 0);
+   return canvas;
+  }
+
   async function drawMap() {
    await Promise.all([preview.decode(), fourPlayerBoard.decode()]);
 
+   const sharpened = sharpenPreview();
    const context = map.getContext('2d');
    context.scale(2, 2);
    context.imageSmoothingQuality = 'high';
@@ -84,7 +116,7 @@
     context.closePath();
     context.clip();
     context.transform(a, b, c, d, tx - a * sx - c * sy, ty - b * sx - d * sy);
-    context.drawImage(preview, 0, 0);
+    context.drawImage(sharpened, 0, 0);
     context.restore();
    }
    drawTriangle([photoInterior[0], photoInterior[1], photoInterior[2]], [interior[0], interior[1], interior[2]]);
