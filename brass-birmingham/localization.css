@@ -1,6 +1,10 @@
 .board-wrap{container-type:inline-size}
 #board-labels{position:absolute;inset:0;z-index:10;pointer-events:none}
 .city-zh{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:var(--label-font);line-height:1;white-space:nowrap;color:#fff0c8;background:transparent;letter-spacing:.02em;text-shadow:-1px -1px 1px #071018,0 -1px 1px #071018,1px -1px 1px #071018,-1px 0 1px #071018,1px 0 1px #071018,-1px 1px 1px #071018,0 1px 1px #071018,1px 1px 1px #071018,0 1px 3px #000}
+.city-zh{font-size:min(var(--label-font),var(--plaque-font));isolation:isolate}
+.city-zh::before{content:'';position:absolute;inset:0;z-index:-1;background:rgb(var(--plaque-fill));mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+.city-zh[data-tone="white"]{color:#172329;text-shadow:0 1px 1px #fff9}
+.turn-character .character-face,.turn-character.current .character-face{outline:1px solid #d4bd82;outline-offset:0}
 .corner-zoom{position:absolute;right:7px;top:7px;width:28px;height:28px;display:grid;place-items:center;padding:5px;border:1px solid #b7a67a;background:#162a37ed;color:#f2ddab;z-index:20;box-shadow:0 2px 5px #0008}
 .corner-zoom svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .corner-zoom:hover{background:#435a62}

@@ -30,12 +30,11 @@ test('placed connection pieces do not cover another connection in either era',()
   for(let i=0;i<pieces.length;i++)for(let j=i+1;j<pieces.length;j++)assert.equal(overlaps(pieces[i].shape,pieces[j].shape),false,`${era}: ${pieces[i].key} overlaps ${pieces[j].key}`);
  }
 });
-test('Chinese labels cover every region and avoid board targets, names, connections and other Chinese labels',()=>{
+test('Chinese labels cover every region and occupy the original plaques and avoid board targets, connections and other labels',()=>{
  assert.deepEqual(Object.keys(layout.cityLabels).sort(),Object.keys(layout.anchors).filter(k=>!['northern','southern'].includes(k)).sort());
  const obstacles=[];
  for(const [groups,size] of [[layout.slots,.0465],[layout.merchants,.0445],[layout.markets,.0168],[layout.merchantBeer,.033]])
   for(const [key,positions] of Object.entries(groups))positions.forEach((pos,i)=>obstacles.push({name:`${key}:${i}`,shape:rect(pos,size,size)}));
- for(const [key,[x1,y1,x2,y2]] of Object.entries(layout.routeKeepouts))obstacles.push({name:'English:'+key,shape:rect([(x1+x2)/2,(y1+y2)/2],x2-x1,y2-y1)});
  for(const [key,route] of Object.entries(layout.routes))for(const [era,p] of Object.entries(route.eras))obstacles.push({name:`${key}:${era}`,shape:rect(p.center,layout.routePieceWidth/100,layout.routePieceWidth/180,p.angle)});
  for(const [key,pos] of Object.entries(layout.track))obstacles.push({name:'track:'+key,shape:rect(pos,.0215,.0215)});
  for(const [key,pos] of layout.turnOrder.entries())obstacles.push({name:'portrait:'+key,shape:rect(pos,.074,.074)});

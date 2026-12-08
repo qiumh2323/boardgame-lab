@@ -19,6 +19,7 @@ test('full page restores a game, develops from mat before discarding, and update
  };
  await import('../brass-birmingham/app.js?integration');await new Promise(r=>setImmediate(r));
  delete globalThis.Image;
+ assert.equal(document.body.dataset.map,'duel');assert.equal(document.querySelector('#map-choice').value,'duel');
  assert.equal(requested.length,new Set(requested).size);
  assert.ok(requested[0].endsWith('piece-card-back.webp'));
  assert.equal(requested.filter(url=>url.startsWith('assets/tiles/')).length,232);
@@ -171,5 +172,10 @@ test('full page restores a game, develops from mat before discarding, and update
  store.set('brass-night-save-v1',JSON.stringify(review));$('#resume-btn').onclick();
  assert.equal(document.body.dataset.map,'standard');assert.ok($('[data-loc="derby"]'));
  $('#menu-btn').onclick();$('#back-btn').onclick();
+
+ $('#player-count option[value="4"]').selected=true;$('#player-count').onchange();
+ assert.equal(document.body.dataset.map,'standard');
+ $('#player-count option[value="2"]').selected=true;$('#player-count').onchange();
+ assert.equal(document.body.dataset.map,'duel');assert.equal($('#map-choice').value,'duel');
 
 });
