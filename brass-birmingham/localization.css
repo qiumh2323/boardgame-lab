@@ -1,6 +1,6 @@
 .board-wrap{container-type:inline-size}
 #board-labels{position:absolute;inset:0;z-index:10;pointer-events:none}
-.city-zh{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:var(--label-font);line-height:1;white-space:nowrap;color:#fff0c8;background:#142533eb;border-radius:2px;letter-spacing:.02em;text-shadow:0 1px 1px #000}
+.city-zh{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;font-size:var(--label-font);line-height:1;white-space:nowrap;color:#fff0c8;background:transparent;letter-spacing:.02em;text-shadow:-1px -1px 1px #071018,0 -1px 1px #071018,1px -1px 1px #071018,-1px 0 1px #071018,1px 0 1px #071018,-1px 1px 1px #071018,0 1px 1px #071018,1px 1px 1px #071018,0 1px 3px #000}
 .corner-zoom{position:absolute;right:7px;top:7px;width:28px;height:28px;display:grid;place-items:center;padding:5px;border:1px solid #b7a67a;background:#162a37ed;color:#f2ddab;z-index:20;box-shadow:0 2px 5px #0008}
 .corner-zoom svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .corner-zoom:hover{background:#435a62}
