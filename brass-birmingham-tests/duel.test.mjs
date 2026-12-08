@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {configure,createGame,marketPrice,applyAction,current,ends,distances,legalActions} from '../brass-birmingham/engine.js?v=0.55';
-import {selectAI} from '../brass-birmingham/ai.js?v=0.55';
+import {configure,createGame,marketPrice,applyAction,current,ends,distances,legalActions,upgradeDuelState} from '../brass-birmingham/engine.js?v=0.62';
+import {selectAI} from '../brass-birmingham/ai.js?v=0.62';
 import {Room} from '../brass-birmingham/room.js';
 
 const facts=JSON.parse(fs.readFileSync(new URL('../brass-birmingham/facts-duel.json',import.meta.url)));
@@ -11,15 +11,15 @@ configure(facts);
 
 test('duel setup restricts player count and uses the pictured single-column markets',()=>{
  const state=createGame(['A','B'],[false,false],51);
- assert.equal(state.mapId,'duel');assert.equal(state.coal,8);assert.equal(state.iron,6);
+ assert.equal(state.mapId,'duel');assert.equal(state.coal,7);assert.equal(state.iron,5);
  assert.throws(()=>createGame(['A','B','C']),/2名/);
  assert.equal(state.merchants.length,5);assert.equal(state.merchants.filter(m=>m.loc==='lancashire').length,2);
- assert.equal(marketPrice('coal',8),1);assert.equal(marketPrice('coal',7),2);assert.equal(marketPrice('iron',5),2);
- assert.equal(marketPrice('coal',0),9);assert.equal(marketPrice('iron',0),7);
- assert.equal(marketPrice('iron',5,true),1);
+ assert.equal(marketPrice('coal',7),1);assert.equal(marketPrice('coal',6),2);assert.equal(marketPrice('iron',4),2);
+ assert.equal(marketPrice('coal',0),8);assert.equal(marketPrice('iron',0),6);
+ assert.equal(marketPrice('iron',4,true),1);
  state.order=[0,1];state.players[0].money=100;
  const result=applyAction(state,0,{type:'develop',card:0,industries:['coalMine','coalMine']},{auto:true});
- assert.ok(result.ok,result.error);assert.equal(result.state.iron,4);assert.equal(result.state.players[0].spent,3);
+ assert.ok(result.ok,result.error);assert.equal(result.state.iron,3);assert.equal(result.state.players[0].spent,3);
 });
 
 test('every duel slot, market, merchant and connection has an in-bounds artwork position',()=>{
@@ -78,7 +78,7 @@ test('duel AI finishes both eras with resources and industry slots remaining val
  while(!state.gameOver&&steps++<220){
   const action=selectAI(state);assert.ok(action);
   const result=applyAction(state,current(state),action,{auto:true});assert.ok(result.ok,result.error);state=result.state;
-  assert.ok(state.coal>=0&&state.coal<=8&&state.iron>=0&&state.iron<=6);
+  assert.ok(state.coal>=0&&state.coal<=7&&state.iron>=0&&state.iron<=5);
   for(const [key,tile] of Object.entries(state.board)){
    const [loc,slot]=key.split(':');
    assert.ok((facts.cities[loc]?.slots[slot]??['brewery']).includes(tile.type));
@@ -91,4 +91,31 @@ test('rooms share an entry point and publish the selected map in their lobby',()
  assert.equal(new Room(()=>{}).prefix,'brassnight-');
  const duelRoom=new Room(()=>{},'duel');
  assert.equal(duelRoom.prefix,'brassnight-');assert.equal(duelRoom.lobby().mapId,'duel');assert.equal(new Room(()=>{}).lobby().mapId,'standard');
+});
+
+
+test('the original two-player preview permits the Birmingham–Redditch canal, while the standard board does not',()=>{
+ const standard=JSON.parse(fs.readFileSync(new URL('../brass-birmingham/facts.json',import.meta.url)));
+ const state=createGame(['A','B'],[false,false],84);state.order=[0,1];state.players[0].money=100;
+ state.board['birmingham:0']={owner:0,type:'cottonMill',level:1,resource:0,flipped:false};
+ assert.ok(legalActions(state,0).some(a=>a.type==='network'&&a.edges.includes('birmingham-redditch')));
+ const result=applyAction(state,0,{type:'network',card:0,edges:['birmingham-redditch']},{auto:true});
+ assert.ok(result.ok,result.error);assert.equal(result.state.links['birmingham-redditch'].owner,0);assert.equal(result.state.players[0].spent,3);
+ assert.equal(standard.connections.find(c=>c.id==='birmingham-redditch').canal,false);
+ const railOnly=facts.connections.filter(c=>!c.canal&&c.rail).map(c=>c.id).sort();
+ assert.deepEqual(railOnly,['birmingham-nuneaton','burtonOnTrent-cannock','coventry-nuneaton','tamworth-walsall']);
+});
+
+test('two-player industries follow the original preview icons rather than the enlarged reconstruction',()=>{
+ const expected={stafford:[['manufacturer','cottonMill'],['pottery']],burtonOnTrent:[['manufacturer','coalMine'],['brewery']],tamworth:[['cottonMill','coalMine'],['cottonMill']],coalbrookdale:[['ironWorks'],['coalMine']],birmingham:[['cottonMill','manufacturer'],['cottonMill'],['ironWorks'],['manufacturer']],nuneaton:[['manufacturer','brewery'],['cottonMill','coalMine']],worcester:[['pottery'],['cottonMill']]};
+ for(const [loc,slots]of Object.entries(expected))assert.deepEqual(facts.cities[loc].slots,slots,loc);
+ assert.equal(facts.farms.western!==undefined,true);
+});
+
+test('old two-player market saves and undo checkpoints are upgraded exactly once',()=>{
+ const old={mapId:'duel',coal:8,iron:3,turnUndo:[{mapId:'duel',coal:7,iron:6}]};
+ assert.equal(upgradeDuelState(old),true);assert.equal(old.coal,7);assert.equal(old.iron,2);assert.equal(old.turnUndo[0].coal,6);assert.equal(old.turnUndo[0].iron,5);
+ assert.equal(upgradeDuelState(old),false);assert.equal(old.iron,2);
+ const fresh=createGame(['A','B']);assert.equal(fresh.rulesRevision,2);assert.equal(upgradeDuelState(fresh),false);assert.equal(fresh.coal,7);
+ const standard={coal:13,iron:8};assert.equal(upgradeDuelState(standard),false);assert.equal(standard.iron,8);
 });

@@ -1,5 +1,5 @@
-import {createSalePlan} from './sale-plan.js?v=0.55';
-import {cityName,ZH,nextTile,tileLocation,previewSales} from './engine.js?v=0.55';
+import {createSalePlan} from './sale-plan.js?v=0.62';
+import {cityName,ZH,nextTile,tileLocation,previewSales} from './engine.js?v=0.62';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function createDirectFlow(api){
  let draft=null,stage='idle',variants=[],resource=null,salePlan=null,lastRevision=null,selectedCard=null,previousSoleDiscard=null,industryChoice=null;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {parseHTML} from 'linkedom';
-import {configure,createGame} from '../brass-birmingham/engine.js?v=0.55';
+import {configure,createGame} from '../brass-birmingham/engine.js?v=0.62';
 test('full page restores a game, develops from mat before discarding, and updates the stack',async()=>{
  const root=new URL('../brass-birmingham/',import.meta.url),{window,document}=parseHTML(fs.readFileSync(new URL('index.html',root),'utf8'));
  globalThis.document=document;globalThis.window=window;globalThis.location={search:'',origin:'http://test',pathname:'/'};
@@ -152,7 +152,7 @@ test('full page restores a game, develops from mat before discarding, and update
  // Both maps start and resume through the same page, including after changing player count.
  $('#player-count option[value="2"]').selected=true;
  $('#map-choice option[value="duel"]').selected=true;$('#map-choice').onchange();
- assert.equal($('#map-choice-field').hidden,false);assert.equal($('.lobby-board img').getAttribute('src'),'assets/board-duel.webp');
+ assert.equal($('#map-choice-field').hidden,false);assert.equal($('.lobby-board img').getAttribute('src'),'assets/board-duel.webp?v=0.62');
  $('#ai-start').onclick();const duelSave=store.get('brass-night-save-v1');
  assert.equal(JSON.parse(duelSave).mapId,'duel');assert.equal(document.querySelectorAll('[data-loc]').length,34);assert.equal(document.querySelectorAll('[data-merchant]').length,5);
  assert.equal(document.querySelectorAll('.market-cube.coal.filled').length,7);
@@ -167,7 +167,7 @@ test('full page restores a game, develops from mat before discarding, and update
  assert.equal(saved().mapId,'standard');assert.equal(saved().players.length,2);assert.ok($('[data-loc="derby"]'));
  $('#menu-btn').onclick();$('#back-btn').onclick();
  store.set('brass-night-save-v1',duelSave);$('#resume-btn').onclick();
- assert.equal(document.body.dataset.map,'duel');assert.equal($('.board-art').getAttribute('src'),'assets/board-duel.webp');assert.equal(document.querySelectorAll('[data-loc]').length,34);
+ assert.equal(document.body.dataset.map,'duel');assert.equal($('.board-art').getAttribute('src'),'assets/board-duel.webp?v=0.62');assert.equal(document.querySelectorAll('[data-loc]').length,34);
  $('#menu-btn').onclick();$('#back-btn').onclick();
  store.set('brass-night-save-v1',JSON.stringify(review));$('#resume-btn').onclick();
  assert.equal(document.body.dataset.map,'standard');assert.ok($('[data-loc="derby"]'));

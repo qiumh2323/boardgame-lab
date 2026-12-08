@@ -7,6 +7,13 @@ export const CITY_ZH={birmingham:'伯明翰',coventry:'考文垂',dudley:'达德
 export const cityName=id=>CITY_ZH[id]||id;
 export const clone=x=>structuredClone(x);
 export function configure(f){F=f;}
+// Upgrade the old preview's extra market cubes once, including saved undo states.
+export function upgradeDuelState(s){
+ if(s?.mapId!=='duel'||(s.rulesRevision??1)>=2)return false;
+ s.coal=Math.max(0,Math.min(7,s.coal-1));s.iron=Math.max(0,Math.min(5,s.iron-1));s.rulesRevision=2;
+ for(const checkpoint of s.turnUndo??[])upgradeDuelState(checkpoint);
+ return true;
+}
 export function marketRules(resource){return F.markets?.[resource]??(resource==='coal'?{capacity:14,initial:13,perPrice:2,emptyPrice:8}:{capacity:10,initial:8,perPrice:2,emptyPrice:6});}
 export function marketPrice(resource,count,selling=false){const rules=marketRules(resource);return count>0||selling?Math.floor((rules.capacity-count-(selling?1:0))/rules.perPrice)+1:rules.emptyPrice;}
 export function income(n){return n<=10?n-10:n<=30?Math.ceil((n-10)/2):n<=60?10+Math.ceil((n-30)/3):n<=96?20+Math.ceil((n-60)/4):30;}
@@ -18,7 +25,7 @@ function fill(s,p){while(p.hand.length<8&&s.deck.length)p.hand.push(s.deck.pop()
 export function createGame(names=['你','规则 AI'],ai=[false,true],seed=Date.now()>>>0,colorPreferences=[]){
  if(!F)throw Error('游戏数据未加载');if(names.length<2||names.length>(F.maxPlayers??4))throw Error(F.maxPlayers===2?'双人地图需要2名玩家':'需要2至4名玩家');
  let s={version:1,rev:0,seed:seed||1,era:'canal',round:1,turn:0,used:0,phase:'play',players:[],order:[],board:{},links:{},merchants:[],coal:13,iron:8,discard:[],seenCards:[],wild:{location:4,industry:4},log:[],scores:[],gameOver:false};
- s.mapId=F.mapId??'standard';s.coal=marketRules('coal').initial;s.iron=marketRules('iron').initial;
+ s.mapId=F.mapId??'standard';s.rulesRevision=F.rulesRevision??1;s.coal=marketRules('coal').initial;s.iron=marketRules('iron').initial;
  const colors=assignColors(names.length,colorPreferences);
  s.players=names.map((name,id)=>({id,color:colors[id],name:String(name).slice(0,18),ai:!!ai[id],money:17,income:10,vp:0,spent:0,hand:[],stacks:Object.fromEntries(TYPES.map(t=>[t,F.industries[t].flatMap(d=>Array(d.count).fill(d.level))])),linkCount:0}));
  s.order=shuffle(s,s.players.map(p=>p.id));s.deck=shuffle(s,createDeck(names.length));s.hiddenDiscard=[];for(let p of s.players){fill(s,p);s.hiddenDiscard.push(s.deck.pop());}

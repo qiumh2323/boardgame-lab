@@ -473,8 +473,7 @@
           "coalMine"
         ],
         [
-          "brewery",
-          "coalMine"
+          "brewery"
         ]
       ],
       "x": 847.5,
@@ -504,8 +503,7 @@
           "coalMine"
         ],
         [
-          "cottonMill",
-          "coalMine"
+          "cottonMill"
         ]
       ],
       "x": 865.5,
@@ -547,11 +545,10 @@
       "region": "blackCountry",
       "slots": [
         [
-          "ironWorks",
-          "brewery"
+          "ironWorks"
         ],
         [
-          "ironWorks"
+          "coalMine"
         ]
       ],
       "x": 237.0,
@@ -609,7 +606,7 @@
           "manufacturer"
         ],
         [
-          "manufacturer"
+          "cottonMill"
         ],
         [
           "ironWorks"
@@ -645,8 +642,8 @@
       "region": "birmingham",
       "slots": [
         [
-          "brewery",
-          "coalMine"
+          "manufacturer",
+          "brewery"
         ],
         [
           "cottonMill",
@@ -771,7 +768,7 @@
     },
     {
       "id": "birmingham-redditch",
-      "canal": false,
+      "canal": true,
       "rail": true,
       "from": "birmingham",
       "to": "redditch"
@@ -1037,16 +1034,17 @@
   "maxPlayers": 2,
   "markets": {
     "coal": {
-      "capacity": 8,
-      "initial": 8,
+      "capacity": 7,
+      "initial": 7,
       "perPrice": 1,
-      "emptyPrice": 9
+      "emptyPrice": 8
     },
     "iron": {
-      "capacity": 6,
-      "initial": 6,
+      "capacity": 5,
+      "initial": 5,
       "perPrice": 1,
-      "emptyPrice": 7
+      "emptyPrice": 6
     }
-  }
+  },
+  "rulesRevision": 2
 }

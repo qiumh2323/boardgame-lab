@@ -1,4 +1,4 @@
-import {isGoods,distances,tileLocation,tileData} from './engine.js?v=0.55';
+import {isGoods,distances,tileLocation,tileData} from './engine.js?v=0.62';
 
 export function createSalePlan(view,seat){
  const selected=new Set(),beer=new Map(),stock=new Map(),products=new Map();
