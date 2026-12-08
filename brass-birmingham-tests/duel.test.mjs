@@ -87,7 +87,8 @@ test('duel AI finishes both eras with resources and industry slots remaining val
  assert.ok(state.gameOver);assert.equal(state.scores.length,2);assert.ok(state.players.some(p=>p.vp>0));
 });
 
-test('duel and standard rooms use separate signalling namespaces',()=>{
+test('rooms share an entry point and publish the selected map in their lobby',()=>{
  assert.equal(new Room(()=>{}).prefix,'brassnight-');
- assert.equal(new Room(()=>{},'duel').prefix,'brassduel-');
+ const duelRoom=new Room(()=>{},'duel');
+ assert.equal(duelRoom.prefix,'brassnight-');assert.equal(duelRoom.lobby().mapId,'duel');assert.equal(new Room(()=>{}).lobby().mapId,'standard');
 });

@@ -7,7 +7,7 @@ import {zoomButton,installDragPan} from './table-zoom.js?v=0.32';
 import {cardCatalogue} from './card-library.js?v=0.55';
 import {configure,F,TYPES,ZH,cityName,cardName,createDeck,createGame,current,legalActions,applyAction,endTurn,publicView,nextTile,tileData,tileLocation,actionLabel,income,clone,estimateEraScore,marketRules} from './engine.js?v=0.55';
 import {selectAI} from './ai.js?v=0.55';
-import {Room} from './room.js?v=0.55';
+import {Room} from './room.js?v=0.57';
 import {createDirectFlow} from './direct-flow.js?v=0.55';
 import {boardPieces,routePieces,playerReserve,merchantTileStem,tablePieceAssets} from './table-pieces.js?v=0.51';
 
@@ -17,8 +17,26 @@ const STEM={cottonMill:'cotton',coalMine:'coal',ironWorks:'iron',manufacturer:'m
 let state=null,view=null,seat=0,mode='local',room=null,layout,actions=[],cardIndex=0,selectedType='build',selectedLocation=null,aiTimer=null,aiBusy=false,lobby=null,waiting=false;
 let choiceAction=null,choiceSeat=0,saveAvailable=false,matSeat=null;
 let turnUndo=[],remoteUndoCount=0,previousView=null,transitionTimer;
-const DUEL=document.body.dataset.map==='duel';
-const SAVE=DUEL?'brass-duel-save-v1':'brass-night-save-v1';
+let DUEL=false;
+const SAVE='brass-night-save-v1';
+let mapResources;
+function useMap(mapId='standard'){
+ const data=mapResources[mapId];
+ if(!data)throw Error('不支持的地图');
+ DUEL=mapId==='duel';configure(data.facts);layout=data.layout;document.body.dataset.map=mapId;
+ const src=DUEL?'assets/board-duel.webp':'assets/board-night.webp';
+ for(const image of document.querySelectorAll('.board-art,.lobby-board img'))if(image.getAttribute('src')!==src)image.setAttribute('src',src);
+}
+function setupMap(){
+ if(!mapResources)return;
+ const two=count()===2;$('#map-choice-field').hidden=!two;
+ useMap(two?$('#map-choice').value:'standard');
+}
+function restoreMap(saved){
+ if(saved.mapId==='duel'&&saved.players.length!==2)throw Error('双人专用地图仅支持2人');
+ useMap(saved.mapId??'standard');
+ for(const option of $('#player-count').options)option.selected=option.value===String(saved.players.length);for(const option of $('#map-choice').options)option.selected=option.value===(DUEL?'duel':'standard');$('#map-choice-field').hidden=saved.players.length!==2;
+}
 const modal=$('#modal');let actionWarningPending=false;
 function closeModal(){let pending=actionWarningPending;actionWarningPending=false;modal.close();if(pending)directFlow.reset();}
 modal.addEventListener('cancel',()=>{if(actionWarningPending){actionWarningPending=false;directFlow.reset();}});
@@ -101,7 +119,7 @@ function assetFallback(e){e.target.style.opacity='.2';}
 document.addEventListener('error',assetFallback,true);
 function save(){if(!state)return;try{localStorage.setItem(SAVE,JSON.stringify({...state,turnUndo}));saveAvailable=true;}catch{toast('本地存档空间不足，请导出存档。');}}
 function myTurn(){return view&&!view.gameOver&&current(view)===seat&&!view.players[seat].ai;}
-function startLocal(n){room?.destroy();room=null;mode='local';seat=0;matSeat=null;turnUndo=[];state=createGame([name(),...Array.from({length:n-1},(_,i)=>'规则 AI '+(i+1))],[false,...Array(n-1).fill(true)],undefined,[$('#player-color').value]);selectedType='build';selectedLocation=null;cardIndex=0;modal.close();update();directFlow.reset();}
+function startLocal(n){setupMap();room?.destroy();room=null;mode='local';seat=0;matSeat=null;turnUndo=[];state=createGame([name(),...Array.from({length:n-1},(_,i)=>'规则 AI '+(i+1))],[false,...Array(n-1).fill(true)],undefined,[$('#player-color').value]);selectedType='build';selectedLocation=null;cardIndex=0;modal.close();update();directFlow.reset();}
 function name(){return $('#player-name')?.value?.trim()||'你';}
 function count(){return Number($('#player-count').value);}
 function sendSnapshot(id){
@@ -381,13 +399,13 @@ function scheduleAI(){
 function showResults(){showDialog('两时代结算',`<p>${view.winners.map(id=>esc(view.players[id].name)).join('、')} 获胜</p><div class="option-list">${[...view.players].sort((a,b)=>b.vp-a.vp).map(p=>`<p>${esc(p.name)}：${p.vp} VP · 收入${income(p.income)} · £${p.money}</p>`).join('')}</div><p class="modal-note">${view.scores.map(s=>(s.era==='canal'?'运河':'铁路')+'：'+s.points.map((p,i)=>view.players[i].name+' 产业'+p.industry+' / 连接'+p.links).join('，')).join('<br>')}</p>`);}
 function help(){showDialog('玩法与测试说明',`<div class="help-content"><p>${DUEL?'双人专用地图测试。市场为8格煤、6格铁，牌组和商人组合沿用原版双人设置。':'2–4人、运河与铁路两个时代。得分最高者获胜。'}</p><h3>操作顺序</h3><p>先选择行动，然后可按任意顺序选择目标和弃牌。确认行动后仍可撤回，点击结束回合才会补牌并交给下一位玩家。研发直接点击玩家面板，连接直接点击线路，销售直接点击产业、商人和啤酒来源。只有建造要求对应地点牌或产业牌；其他行动可弃任意牌。每次行动弃1张，首轮每人1次，其后2次；回合结束补到8张。</p><h3>运输与资源</h3><p>煤必须从相连且最近的煤矿取用，没有相连煤矿时须接通任意商人地点才能从市场购买。铁无需运输，先取棋盘铁厂，再买市场。自己的啤酒无需连接，对手啤酒须连接；商人啤酒只能用于向该商人出售。</p><h3>六种行动</h3><p>建造最低级产业；连接扩展网络；研发移除1–2块并耗铁；出售相连商人收购的商品并耗啤酒；贷款£30、收入下降3级；探索弃3张换2张万能牌。也可弃牌跳过。</p><h3>时代结算</h3><p>产业翻面立即提升收入，时代结束按翻面产业和连接计分。运河后移除所有一级产业及运河；二级以上保留。铁路时代每条铁路耗煤，双铁路另需啤酒。最终轮不领取收入。</p><h3>联机测试</h3><p>房主创建房间，将8位房间码或邀请链接发给朋友。2–4人均可，未入座的位置可由规则AI补齐。房主需要保持页面开启。断线客人用原浏览器标签重连；房主离线后对局不能继续同步。</p><p>使用 WebRTC 与公共 PeerJS 信令服务，部分校园网、公司网或严格 NAT 可能无法直连。测试版由房主裁判；不含账号、排名和反作弊服务。AI是启发式规则AI，可完成两时代对局。</p><p>游戏音乐为 Kevin MacLeod 的 <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100811" target="_blank" rel="noopener">Industrial Revolution</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> 授权使用。</p><p><a href="rules.pdf" target="_blank" rel="noopener">打开官方英文规则</a></p></div>`);}
 async function host(){
- try{room?.destroy();room=new Room(roomEvent,DUEL?'duel':'standard');mode='host';state=null;view=null;seat=0;showDialog('正在创建房间','<p class="modal-note">正在连接房间服务…</p>');await room.create(name(),count(),$('#player-color').value);}catch(e){toast(e.message);showDialog('房间连接失败',`<p class="error">${esc(e.message)}</p><p class="modal-note">可以关闭后使用本地规则 AI 对战。</p>`);}
+ try{setupMap();room?.destroy();room=new Room(roomEvent,DUEL?'duel':'standard');mode='host';state=null;view=null;seat=0;showDialog('正在创建房间','<p class="modal-note">正在连接房间服务…</p>');await room.create(name(),count(),$('#player-color').value);}catch(e){toast(e.message);showDialog('房间连接失败',`<p class="error">${esc(e.message)}</p><p class="modal-note">可以关闭后使用本地规则 AI 对战。</p>`);}
 }
 function joinDialog(code=''){showDialog('加入房间',`<p class="modal-note">输入朋友分享的8位房间码。房主需要保持页面开启。</p><div class="form-row"><input id="room-input" maxlength="8" value="${esc(code)}" placeholder="8位房间码" aria-label="房间码"><button id="join-confirm" class="primary">加入</button></div>`);$('#join-confirm').onclick=async()=>{let c=$('#room-input').value;try{room?.destroy();room=new Room(roomEvent,DUEL?'duel':'standard');mode='guest';state=null;view=null;showDialog('正在加入','<p>正在连接房主…</p>');await room.join(c,name(),$('#player-color').value);}catch(e){toast(e.message);joinDialog(c);}};}
 function roomEvent(type,data){
- if(type==='lobby'){lobby=data;if(!data.started)renderLobby();else if(view)render();}
+ if(type==='lobby'){lobby=data;useMap(data.mapId??'standard');if(!data.started)renderLobby();else if(view)render();}
  if(type==='seat'){seat=data;}
- if(type==='snapshot'){if((data.state.mapId??'standard')!==(DUEL?'duel':'standard')){toast('房间地图不匹配，请使用房主分享的邀请链接。');return;}view=data.state;seat=data.seat;actions=data.actions;remoteUndoCount=data.undoCount??0;waiting=false;choiceAction=null;$('#connection-status').textContent='联机房间 '+room.code;if(modal.open&&['联机房间','正在加入','确认行动'].includes($('#modal-title').textContent)||modal.open&&$('#modal-title').textContent.startsWith('选择'))modal.close();render();}
+ if(type==='snapshot'){restoreMap(data.state);view=data.state;seat=data.seat;actions=data.actions;remoteUndoCount=data.undoCount??0;waiting=false;choiceAction=null;$('#connection-status').textContent='联机房间 '+room.code;if(modal.open&&['联机房间','正在加入','确认行动'].includes($('#modal-title').textContent)||modal.open&&$('#modal-title').textContent.startsWith('选择'))modal.close();render();}
  if(type==='choice'){waiting=false;choiceDialog(data.action,data.choice);}
  if(type==='action'){
   if(!state||data.rev!==state.rev){room.error(data.seat,'对局已更新，请使用最新局面重新行动');if(state)sendSnapshot(data.seat);return;}
@@ -402,14 +420,15 @@ function colorOptions(selected, occupied=[]) {
 }
 $('#player-color').innerHTML=colorOptions(COLOR_NAMES[0]);
 function renderLobby(){
- if(!lobby)return;$('#connection-status').textContent='联机房间 '+lobby.code;let invite=location.origin+location.pathname+'?room='+lobby.code;
+ if(!lobby)return;$('#connection-status').textContent='联机房间 '+lobby.code;let invite=location.origin+location.pathname+'?room='+lobby.code+'&map='+(lobby.mapId??'standard');
  const own=lobby.seats.find(s=>s.seat===seat),occupied=lobby.seats.filter(s=>s.seat!==seat).map(playerColor);
- showDialog('联机房间',`<div class="room-code">${esc(lobby.code)}</div><p class="modal-note">分享房间码邀请朋友。总计${lobby.count}人，空位可由规则AI补齐。</p><ul class="room-seats">${Array.from({length:lobby.count},(_,i)=>{let s=lobby.seats.find(s=>s.seat===i);return `<li style="color:${playerTint(s||{seat:i})}">${i+1}号位：${s?esc(s.name)+' · '+PLAYER_COLORS[playerColor(s)].label+(s.online?' · 已连接':' · 离线'):'等待加入 / 开始时由 AI 补位'}</li>`;}).join('')}</ul>${own?.color?`<label class="setup-color">你的颜色<select id="room-color">${colorOptions(own.color,occupied)}</select></label>`:''}<button id="copy-invite" class="wide">复制邀请链接</button>${room.isHost?'<button id="room-start" class="primary wide">开始对局（空位由 AI 补齐）</button>':'<p class="modal-note">等待房主开始。请保持此页面开启。</p>'}`);
+ showDialog('联机房间',`<div class="room-code">${esc(lobby.code)}</div><p class="modal-note">分享房间码邀请朋友。${lobby.mapId==='duel'?'双人专用地图':'四人地图'} · 总计${lobby.count}人，空位可由规则AI补齐。</p><ul class="room-seats">${Array.from({length:lobby.count},(_,i)=>{let s=lobby.seats.find(s=>s.seat===i);return `<li style="color:${playerTint(s||{seat:i})}">${i+1}号位：${s?esc(s.name)+' · '+PLAYER_COLORS[playerColor(s)].label+(s.online?' · 已连接':' · 离线'):'等待加入 / 开始时由 AI 补位'}</li>`;}).join('')}</ul>${own?.color?`<label class="setup-color">你的颜色<select id="room-color">${colorOptions(own.color,occupied)}</select></label>`:''}<button id="copy-invite" class="wide">复制邀请链接</button>${room.isHost?'<button id="room-start" class="primary wide">开始对局（空位由 AI 补齐）</button>':'<p class="modal-note">等待房主开始。请保持此页面开启。</p>'}`);
  const roomColor=$('#room-color');if(roomColor)roomColor.onchange=()=>room.selectColor(roomColor.value);
  $('#copy-invite').onclick=()=>navigator.clipboard.writeText(invite).then(()=>toast('邀请链接已复制'),()=>toast(invite));
  if($('#room-start'))$('#room-start').onclick=()=>{if(lobby.seats.some(s=>!s.online)){toast('请等待离线玩家重连后开始');return;}let names=[],ai=[];for(let i=0;i<lobby.count;i++){let s=lobby.seats.find(s=>s.seat===i);names.push(s?s.name:'规则 AI '+(i+1));ai.push(!s);}const preferences=Array.from({length:lobby.count},(_,i)=>lobby.seats.find(s=>s.seat===i)?.color);turnUndo=[];state=createGame(names,ai,undefined,preferences);seat=0;mode='host';room.started=true;room.broadcastLobby();modal.close();update();};
 }
 function menu(){showDialog('对局菜单',`<div class="option-list">${view?'<button id="export-btn">导出对局存档</button>':''}${myTurn()&&view.phase==='play'&&!view.turnPending?'<button id="pass-menu-btn">弃1张牌跳过行动</button>':''}${mode==='guest'?'<button id="reconnect-btn">重新连接房主</button>':''}${view?.gameOver?'<button id="results-btn">查看最终结算</button>':''}<button id="back-btn">返回开局界面</button></div><p class="modal-note">本地及房主对局自动存档。联机客人不保存其他玩家的手牌。</p>`);if($('#pass-menu-btn'))$('#pass-menu-btn').onclick=()=>{modal.close();directFlow.begin('pass');};if($('#export-btn'))$('#export-btn').onclick=()=>{let data=mode==='guest'?view:state,blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='brass-night-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('存档已导出');};if($('#reconnect-btn'))$('#reconnect-btn').onclick=()=>{room.connect();modal.close();};if($('#results-btn'))$('#results-btn').onclick=showResults;$('#back-btn').onclick=()=>{setTableZoom(null);closeCatalogue();closeTrackDetail();clearActionMotion();clearTimeout(announcementTimer);$('#action-announcement').hidden=true;$('#placement-hint').hidden=true;feedbackGame=null;previousView=null;clearTimeout(transitionTimer);$('#turn-transition').hidden=true;music.pause?.();musicButton.hidden=true;clearTimeout(aiTimer);room?.destroy();room=null;state=null;view=null;turnUndo=[];remoteUndoCount=0;directFlow.reset();mode='local';$('main').hidden=true;$('.lobby').hidden=false;$('#connection-status').textContent='本地对局';$('#resume-btn').hidden=!saveAvailable;modal.close();};}
+$('#player-count').onchange=setupMap;$('#map-choice').onchange=setupMap;
 $('#ai-start').onclick=()=>startLocal(count());$('#host-btn').onclick=host;$('#join-btn').onclick=()=>joinDialog();$('#help-btn').onclick=help;$('#menu-btn').onclick=menu;
 function setTableZoom(kind){
  document.body.classList.toggle('board-focus',kind==='board');document.body.classList.toggle('mat-focus',kind==='mat');
@@ -422,9 +441,9 @@ $('#mat-preview').onclick=()=>setTableZoom(document.body.classList.contains('mat
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!directFlow.dismissIndustry())setTableZoom(null);});
 installDragPan($('.board-column'),()=>document.body.classList.contains('board-focus'));
 setTableZoom(null);
-$('#resume-btn').onclick=()=>{try{let s=JSON.parse(localStorage.getItem(SAVE));if(s.version!==1||!s.players||!s.deck||(s.mapId??'standard')!==(DUEL?'duel':'standard'))throw Error('存档格式不支持');const {turnUndo:checkpoints=[],...saved}=s;turnUndo=checkpoints;state=saved;mode='local';room?.destroy();room=null;seat=0;for(const position of [state,...turnUndo])for(const p of position.players)if(p.id!==seat)p.ai=true;if(current(state)!==seat){if(state.turnPending)state=endTurn(state,current(state)).state;turnUndo=[];}update();}catch(e){toast(e.message);}};
+$('#resume-btn').onclick=()=>{try{let s=JSON.parse(localStorage.getItem(SAVE));if(s.version!==1||!s.players||!s.deck)throw Error('存档格式不支持');restoreMap(s);const {turnUndo:checkpoints=[],...saved}=s;turnUndo=checkpoints;state=saved;mode='local';room?.destroy();room=null;seat=0;for(const position of [state,...turnUndo])for(const p of position.players)if(p.id!==seat)p.ai=true;if(current(state)!==seat){if(state.turnPending)state=endTurn(state,current(state)).state;turnUndo=[];}update();}catch(e){toast(e.message);}};
 async function init(){
- $('main').hidden=true;$('#ai-start').disabled=true;try{let [f,l]=await Promise.all([fetch(DUEL?'facts-duel.json?v=0.55':'facts.json?v=0.32').then(r=>r.json()),fetch(DUEL?'layout-duel.json?v=0.56':'layout.json?v=0.35').then(r=>r.json())]);configure(f);layout=l;$('#ai-start').disabled=false;saveAvailable=!!localStorage.getItem(SAVE);$('#resume-btn').hidden=!saveAvailable;let code=new URLSearchParams(location.search).get('room');if(code)joinDialog(code);if(typeof globalThis.Image==='function')preloadTableAssets();}catch(e){toast('加载游戏失败，请刷新：'+e.message);}
+ $('main').hidden=true;for(const id of ['ai-start','host-btn','join-btn'])$('#'+id).disabled=true;try{const files=['facts.json?v=0.32','layout.json?v=0.35','facts-duel.json?v=0.55','layout-duel.json?v=0.56'];const [f,l,df,dl]=await Promise.all(files.map(url=>fetch(url).then(r=>{if(r.ok===false)throw Error('地图加载失败');return r.json();})));mapResources={standard:{facts:f,layout:l},duel:{facts:df,layout:dl}};if(new URLSearchParams(location.search).get('map')==='duel'){$('#player-count option[value="2"]').selected=true;$('#map-choice option[value="duel"]').selected=true;}setupMap();if(!localStorage.getItem(SAVE)&&localStorage.getItem('brass-duel-save-v1'))localStorage.setItem(SAVE,localStorage.getItem('brass-duel-save-v1'));for(const id of ['ai-start','host-btn','join-btn'])$('#'+id).disabled=false;saveAvailable=!!localStorage.getItem(SAVE);$('#resume-btn').hidden=!saveAvailable;let code=new URLSearchParams(location.search).get('room');if(code)joinDialog(code);if(typeof globalThis.Image==='function')preloadTableAssets();}catch(e){toast('加载游戏失败，请刷新：'+e.message);}
 }
 document.querySelector('.sidebar').appendChild($('#flow-bar'));
 const mobileTable = window.matchMedia?.('(max-width: 700px), (max-width: 999px) and (pointer: coarse)');

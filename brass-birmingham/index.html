@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15212b"><title>工业革命：伯明翰 · 在线对战</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="table.css?v=0.5"><link rel="stylesheet" href="flow.css?v=0.4"><link rel="stylesheet" href="alignment.css?v=0.5"><link rel="stylesheet" href="workspace.css?v=0.32"><link rel="stylesheet" href="dock.css?v=0.32"><link rel="stylesheet" href="refinement.css?v=0.32"><link rel="stylesheet" href="tabletop.css?v=0.37"><link rel="stylesheet" href="localization.css?v=0.32"><link rel="stylesheet" href="legibility.css?v=0.32"><link rel="stylesheet" href="compact-table.css?v=0.30"><link rel="stylesheet" href="action-feedback.css?v=0.55"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#15212b"><title>工业革命：伯明翰 · 在线对战</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="table.css?v=0.5"><link rel="stylesheet" href="flow.css?v=0.4"><link rel="stylesheet" href="alignment.css?v=0.5"><link rel="stylesheet" href="workspace.css?v=0.32"><link rel="stylesheet" href="dock.css?v=0.32"><link rel="stylesheet" href="refinement.css?v=0.32"><link rel="stylesheet" href="tabletop.css?v=0.37"><link rel="stylesheet" href="localization.css?v=0.32"><link rel="stylesheet" href="legibility.css?v=0.32"><link rel="stylesheet" href="compact-table.css?v=0.30"><link rel="stylesheet" href="action-feedback.css?v=0.55"><link rel="stylesheet" href="duel.css?v=0.57"></head>
 <body>
-<header class="topbar"><a class="brand" href="./"><span class="seal">B</span><span>工业革命：伯明翰<small>在线对战 · 测试版 0.55</small></span></a><nav><span id="connection-status" role="status">本地对局</span><details class="journal" id="journal-dropdown"><summary>对局记录</summary><ol id="log"></ol></details><button id="music-toggle" class="quiet" type="button" aria-label="游戏音乐" aria-pressed="false" hidden>音乐关</button><button id="help-btn" class="quiet">玩法与规则</button><button id="menu-btn" class="quiet">对局菜单</button></nav></header>
+<header class="topbar"><a class="brand" href="./"><span class="seal">B</span><span>工业革命：伯明翰<small>在线对战 · 测试版 0.57</small></span></a><nav><span id="connection-status" role="status">本地对局</span><details class="journal" id="journal-dropdown"><summary>对局记录</summary><ol id="log"></ol></details><button id="music-toggle" class="quiet" type="button" aria-label="游戏音乐" aria-pressed="false" hidden>音乐关</button><button id="help-btn" class="quiet">玩法与规则</button><button id="menu-btn" class="quiet">对局菜单</button></nav></header>
 <section id="lobby" class="lobby">
  <div class="lobby-copy"><p class="period">黑乡，1770—1870</p><h1>点亮你的<br>工业版图。</h1><p class="intro">沿运河连接城镇，让煤炭与啤酒流动。<br>从第一座工厂，走向铁路时代。</p>
  <div class="setup-controls"><label>你的名字<input id="player-name" maxlength="18" value="玩家" autocomplete="nickname"></label><label>对局人数<select id="player-count"><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option></select></label></div>
  <label class="setup-color">你的颜色<select id="player-color"></select></label>
- <p class="lobby-note"><a href="duel.html">进入双人专用地图测试</a></p>
+ <label class="setup-color" id="map-choice-field">对局地图<select id="map-choice"><option value="standard">四人地图</option><option value="duel">双人专用地图</option></select></label>
  <button id="ai-start" class="primary wide">与规则 AI 开始对局</button><div class="lobby-actions"><button id="host-btn">创建联机房间</button><button id="join-btn">加入房间</button></div><button id="resume-btn" class="quiet wide" hidden>继续上次本地对局</button>
  <p class="lobby-note">完整双时代 · 合法行动校验 · 2—4人<br>联机时请房主保持页面开启。</p></div>
  <figure class="lobby-board"><img fetchpriority="high" src="assets/board-night.webp" alt="伯明翰完整棋盘"><figcaption>运河时代 1770—1830 / 铁路时代 1830—1870</figcaption></figure>
@@ -32,5 +32,5 @@
 <div id="industry-picker" role="group" hidden></div>
 <div id="action-motion" aria-hidden="true"></div>
 <div id="toast" role="status" hidden></div>
-<script src="vendor/peerjs.min.js"></script><script type="module" src="app.js?v=0.56"></script>
+<script src="vendor/peerjs.min.js"></script><script type="module" src="app.js?v=0.57"></script>
 </body></html>

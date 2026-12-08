@@ -148,4 +148,28 @@ test('full page restores a game, develops from mat before discarding, and update
  assert.match($('#turn-transition').textContent,/第 2 轮结算/);assert.match($('#turn-transition').textContent,/第 3 轮开始/);assert.equal($('#turn-transition li').textContent,'1You原第 2');
  $('#menu-btn').onclick();$('#back-btn').onclick();
 
+ // Both maps start and resume through the same page, including after changing player count.
+ $('#player-count option[value="2"]').selected=true;
+ $('#map-choice option[value="duel"]').selected=true;$('#map-choice').onchange();
+ assert.equal($('#map-choice-field').hidden,false);assert.equal($('.lobby-board img').getAttribute('src'),'assets/board-duel.webp');
+ $('#ai-start').onclick();const duelSave=store.get('brass-night-save-v1');
+ assert.equal(JSON.parse(duelSave).mapId,'duel');assert.equal(document.querySelectorAll('[data-loc]').length,34);assert.equal(document.querySelectorAll('[data-merchant]').length,5);
+ assert.equal(document.querySelectorAll('.market-cube.coal.filled').length,7);
+ $('#menu-btn').onclick();$('#back-btn').onclick();
+ $('#player-count option[value="3"]').selected=true;$('#player-count').onchange();
+ assert.equal($('#map-choice-field').hidden,true);assert.equal(document.body.dataset.map,'standard');
+ $('#ai-start').onclick();assert.equal(saved().players.length,3);assert.equal(saved().mapId,'standard');
+ $('#menu-btn').onclick();$('#back-btn').onclick();
+ $('#player-count option[value="2"]').selected=true;$('#player-count').onchange();
+ assert.equal($('#map-choice-field').hidden,false);assert.equal(document.body.dataset.map,'duel');
+ $('#map-choice option[value="standard"]').selected=true;$('#map-choice').onchange();$('#ai-start').onclick();
+ assert.equal(saved().mapId,'standard');assert.equal(saved().players.length,2);assert.ok($('[data-loc="derby"]'));
+ $('#menu-btn').onclick();$('#back-btn').onclick();
+ store.set('brass-night-save-v1',duelSave);$('#resume-btn').onclick();
+ assert.equal(document.body.dataset.map,'duel');assert.equal($('.board-art').getAttribute('src'),'assets/board-duel.webp');assert.equal(document.querySelectorAll('[data-loc]').length,34);
+ $('#menu-btn').onclick();$('#back-btn').onclick();
+ store.set('brass-night-save-v1',JSON.stringify(review));$('#resume-btn').onclick();
+ assert.equal(document.body.dataset.map,'standard');assert.ok($('[data-loc="derby"]'));
+ $('#menu-btn').onclick();$('#back-btn').onclick();
+
 });

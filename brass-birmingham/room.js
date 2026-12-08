@@ -1,7 +1,7 @@
 import {COLOR_NAMES,isPlayerColor} from './player-colors.js?v=0.40';
 // PeerJS handles encrypted WebRTC data channels; only signaling uses PeerServer.
 export class Room{
- constructor(onEvent,mapId='standard'){this.event=onEvent;this.mapId=mapId;this.prefix=mapId==='duel'?'brassduel-':'brassnight-';this.peer=null;this.clients=new Map();this.seats=[];this.isHost=false;this.seat=0;this.started=false;this.code='';this.closed=false;}
+ constructor(onEvent,mapId='standard'){this.event=onEvent;this.mapId=mapId;this.prefix='brassnight-';this.peer=null;this.clients=new Map();this.seats=[];this.isHost=false;this.seat=0;this.started=false;this.code='';this.closed=false;}
  async create(name,count,color){
   this.isHost=true;this.count=count;this.code=crypto.randomUUID().replaceAll('-','').slice(0,8).toUpperCase();this.seats=[{seat:0,name,online:true,color:this.availableColor(color)}];
   await this.open(this.prefix+this.code);this.peer.on('connection',conn=>this.accept(conn));this.event('lobby',this.lobby());return this.code;
@@ -60,7 +60,7 @@ export class Room{
   if(this.isHost)this.reserveColor(this.seat,color);
   else if(this.host?.open)this.host.send({kind:'color',color});
  }
- lobby(){return {code:this.code,count:this.count,seats:this.seats.map(({token,...s})=>s),started:this.started};}
+ lobby(){return {code:this.code,count:this.count,mapId:this.mapId,seats:this.seats.map(({token,...s})=>s),started:this.started};}
  broadcastLobby(){let data=this.lobby();for(let conn of this.clients.values())if(conn.open)conn.send({kind:'lobby',data});this.event('lobby',data);}
  send(seat,kind,data){let conn=this.clients.get(seat);if(conn?.open)conn.send({kind,data});}
  error(seat,message){let conn=this.clients.get(seat);if(conn?.open)conn.send({kind:'error',message});}
