@@ -1,4 +1,5 @@
 body[data-map="duel"] #game .slot{width:4.6%;height:4.6%}
-body[data-map="duel"] #game .merchant-tile{width:4.5%;height:4.5%}
+body[data-map="duel"] #game .merchant-tile{width:4.8%;height:4.8%}
 body[data-map="duel"] .city-zh{font-size:clamp(7px,var(--label-font),13px)}
 body[data-map="duel"] #game .turn-payment{width:3.5%;font-size:9px}
+body[data-map="duel"] #game .turn-payment .payment-total{top:50%;bottom:auto;transform:translate(-50%,-50%)}

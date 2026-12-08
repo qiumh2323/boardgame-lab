@@ -282,7 +282,7 @@ function renderBoard(){
   const caption=pile.kind==='draw'?`${label} ${qty}`:label;
   html+=`<button class="board-pile ${qty?'':'pile-empty'}" data-pile="${pile.kind}" style="left:${pile.center[0]*100}%;top:${pile.center[1]*100}%;width:${pile.size[0]*100}%;height:${pile.size[1]*100}%" title="${caption}" aria-label="${caption}">${qty?`<img src="${url}" alt="${label}">`:''}<span>${caption}</span></button>`;
  }
- for(let resource of ['coal','iron']){let positions=layout.markets[resource],empty=positions.length-view[resource];for(let i=0;i<positions.length;i++){let [x,y]=positions[i];html+=`<span class="market-cube ${resource} ${i>=empty?'filled resource-piece':'empty'}" data-resource="${resource}" style="left:${x*100}%;top:${y*100}%" title="${resource==='coal'?'煤':'铁'}市场 £${Math.floor(i/marketRules(resource).perPrice)+1} ${i>=empty?'有货':'空位'}"></span>`;}}
+ for(let resource of ['coal','iron']){let positions=layout.markets[resource],empty=positions.length-view[resource];for(let i=0;i<positions.length;i++){if(layout.marketPrintedIcons?.[resource]?.includes(i))continue;let [x,y]=positions[i];html+=`<span class="market-cube ${resource} ${i>=empty?'filled resource-piece':'empty'}" data-resource="${resource}" style="left:${x*100}%;top:${y*100}%" title="${resource==='coal'?'煤':'铁'}市场 £${Math.floor(i/marketRules(resource).perPrice)+1} ${i>=empty?'有货':'空位'}"></span>`;}}
  html+=boardPieces(view,layout)+routePieces(view,layout,F.connections);
  $('#board-tokens').innerHTML=html;
  bindTrackDetails();
@@ -424,7 +424,7 @@ installDragPan($('.board-column'),()=>document.body.classList.contains('board-fo
 setTableZoom(null);
 $('#resume-btn').onclick=()=>{try{let s=JSON.parse(localStorage.getItem(SAVE));if(s.version!==1||!s.players||!s.deck||(s.mapId??'standard')!==(DUEL?'duel':'standard'))throw Error('存档格式不支持');const {turnUndo:checkpoints=[],...saved}=s;turnUndo=checkpoints;state=saved;mode='local';room?.destroy();room=null;seat=0;for(const position of [state,...turnUndo])for(const p of position.players)if(p.id!==seat)p.ai=true;if(current(state)!==seat){if(state.turnPending)state=endTurn(state,current(state)).state;turnUndo=[];}update();}catch(e){toast(e.message);}};
 async function init(){
- $('main').hidden=true;$('#ai-start').disabled=true;try{let [f,l]=await Promise.all([fetch(DUEL?'facts-duel.json?v=0.55':'facts.json?v=0.32').then(r=>r.json()),fetch(DUEL?'layout-duel.json?v=0.55':'layout.json?v=0.35').then(r=>r.json())]);configure(f);layout=l;$('#ai-start').disabled=false;saveAvailable=!!localStorage.getItem(SAVE);$('#resume-btn').hidden=!saveAvailable;let code=new URLSearchParams(location.search).get('room');if(code)joinDialog(code);if(typeof globalThis.Image==='function')preloadTableAssets();}catch(e){toast('加载游戏失败，请刷新：'+e.message);}
+ $('main').hidden=true;$('#ai-start').disabled=true;try{let [f,l]=await Promise.all([fetch(DUEL?'facts-duel.json?v=0.55':'facts.json?v=0.32').then(r=>r.json()),fetch(DUEL?'layout-duel.json?v=0.56':'layout.json?v=0.35').then(r=>r.json())]);configure(f);layout=l;$('#ai-start').disabled=false;saveAvailable=!!localStorage.getItem(SAVE);$('#resume-btn').hidden=!saveAvailable;let code=new URLSearchParams(location.search).get('room');if(code)joinDialog(code);if(typeof globalThis.Image==='function')preloadTableAssets();}catch(e){toast('加载游戏失败，请刷新：'+e.message);}
 }
 document.querySelector('.sidebar').appendChild($('#flow-bar'));
 const mobileTable = window.matchMedia?.('(max-width: 700px), (max-width: 999px) and (pointer: coarse)');

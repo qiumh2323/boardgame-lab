@@ -50,6 +50,29 @@ test('western and southern farms join their printed connections and Lancashire i
  const legal=legalActions(state,current(state));assert.ok(legal.some(a=>a.edges?.includes('lancashire-stafford')));
 });
 
+test('placed duel links leave every industry and merchant slot unobstructed in both eras',()=>{
+ const rectangle=([x,y],w,h,angle=0)=>{
+  const a=angle*Math.PI/180;
+  return [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>[x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)]);
+ };
+ const overlaps=(a,b)=>{
+  for(const polygon of [a,b])for(let i=0;i<4;i++){
+   const [x,y]=polygon[i],[u,v]=polygon[(i+1)%4],axis=[y-v,u-x];
+   const project=p=>p.map(([px,py])=>px*axis[0]+py*axis[1]);
+   const aa=project(a),bb=project(b);
+   if(Math.max(...aa)<=Math.min(...bb)||Math.max(...bb)<=Math.min(...aa))return false;
+  }
+  return true;
+ };
+ const occupied=[...Object.entries(layout.slots).flatMap(([id,slots])=>slots.map(pos=>[id,rectangle(pos,.046,.046)])),...Object.entries(layout.merchants).flatMap(([id,slots])=>slots.map(pos=>[id,rectangle(pos,.048,.048)]))];
+ for(const era of ['canal','rail'])for(const c of facts.connections){
+  if(!c[era])continue;
+  const r=layout.routes[c.id].eras?.[era]??layout.routes[c.id];
+  const piece=rectangle(r.center,layout.routePieceWidth/100,layout.routePieceWidth/100*5/9,r.angle);
+  for(const [id,slot] of occupied)assert.ok(!overlaps(piece,slot),`${era} ${c.id} covers ${id}`);
+ }
+});
+
 test('duel AI finishes both eras with resources and industry slots remaining valid',()=>{
  let state=createGame(['AI0','AI1'],[true,true],987),steps=0;
  while(!state.gameOver&&steps++<220){
